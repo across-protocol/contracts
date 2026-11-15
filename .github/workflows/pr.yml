@@ -264,6 +264,8 @@ jobs:
           name: evm-artifacts-${{ runner.os }}-node-${{ env.NODE_VERSION }}
       - name: Build and test packed IDL interfaces
         run: yarn test-svm-idl-package
+      - name: Test TypeScript deployment utilities
+        run: yarn test-ts
       # Cross-chain operational scripts import Foundry ABIs (for example HubPool).
       - name: Typecheck SVM scripts
         run: yarn typecheck-svm-scripts
