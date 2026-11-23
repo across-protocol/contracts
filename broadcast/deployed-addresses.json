@@ -1116,14 +1116,14 @@
           "block_number": 4341825
         },
         "MulticallHandler": {
-          "address": "0xb6264E82d184C06A53Ec82f1Db10fC14095c1911",
-          "block_number": 50473448,
-          "transaction_hash": "0xe3e3e8603709ac5fa22db2bd008ef995400c0510abc0fde3d9aca046ee757e40"
+          "address": "0x0108f181a1c798c01b2215FCCA78807566430941",
+          "block_number": 50499853,
+          "transaction_hash": "0x0af390777527f3b846e838ff57a3f5e9bdc09cfdf349880dcdfd0426965a3076"
         },
         "SpokePoolPeriphery": {
-          "address": "0x23822333D0A7d4175fb4f6458434793B9cafdD39",
-          "block_number": 50473384,
-          "transaction_hash": "0x7bb787a31f228da3572d237d541b8269d689e78a8dc93bb20942bb90cf7ed2ab"
+          "address": "0x0A19d2bD38753E61d9Bf7693cE7Ea5f13f4AF705",
+          "block_number": 50499882,
+          "transaction_hash": "0xc6658b75cbe82693a8e456db0fa53fe16c08178b5f0977f2decd0600a1f6947b"
         },
         "AdminWithdrawManager": {
           "address": "0x5adAbDE1b6AeDF8F768F782fFf1B1Cc396416f00",
