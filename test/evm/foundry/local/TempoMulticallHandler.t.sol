@@ -12,6 +12,7 @@ contract TempoMulticallHandlerTest is Test {
     MulticallHandler.Instructions instructions;
 
     address registry = TempoLib.TIP403_REGISTRY;
+    address guard = TempoLib.RECEIVE_POLICY_GUARD;
     address attacker = address(0xBAD);
     address fallbackRecipient = address(0x456);
     address token = address(0x789);
@@ -20,6 +21,7 @@ contract TempoMulticallHandlerTest is Test {
     // setReceivePolicy(senderPolicyId=0 /* reject all */, tokenFilterId=1 /* any token */, recoveryAuthority)
     bytes armCall;
     bytes benignCall = abi.encodeWithSignature("doSomething()");
+    bytes claimCall = abi.encodeWithSignature("claim(address,bytes)", attacker, hex"");
 
     function setUp() public {
         handler = new TempoMulticallHandler();
@@ -27,6 +29,8 @@ contract TempoMulticallHandlerTest is Test {
 
         // Precompiles and the benign target need code so the handler's EOA check does not trip first.
         vm.etch(registry, hex"00");
+        vm.etch(guard, hex"00");
+        vm.mockCall(guard, claimCall, "");
         vm.etch(benignTarget, hex"00");
         vm.mockCall(registry, armCall, "");
         vm.mockCall(benignTarget, benignCall, "");
@@ -56,6 +60,14 @@ contract TempoMulticallHandlerTest is Test {
         vm.expectEmit(false, false, false, true, address(handler));
         emit MulticallHandler.CallsFailed(instructions.calls, fallbackRecipient);
         handler.handleV3AcrossMessage(token, 5, address(0), abi.encode(instructions));
+    }
+
+    function testRejectsGuardTarget() public {
+        _instructions(guard, claimCall, address(0));
+
+        vm.expectCall(guard, claimCall, 0);
+        vm.expectRevert(abi.encodeWithSelector(TempoMulticallHandler.ForbiddenTarget.selector, guard));
+        handler.handleV3AcrossMessage(token, 0, address(0), abi.encode(instructions));
     }
 
     function testRejectsRegistryTargetViaMakeCallWithBalance() public {

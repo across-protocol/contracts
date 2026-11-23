@@ -7,7 +7,7 @@ import { TempoLib } from "../libraries/TempoLib.sol";
 
 /**
  * @title Tempo_SwapProxy
- * @notice Tempo variant of `SwapProxy` that refuses the TIP-403 registry as an exchange.
+ * @notice Tempo variant of `SwapProxy` that refuses the TIP-403 registry and ReceivePolicyGuard as an exchange.
  * @dev `performSwap` is callable by anyone with an arbitrary `exchange`, so without this check a caller could make
  *      the proxy call `setReceivePolicy` on itself with a reject-all policy. Every later swap's output would then be
  *      parked in the ReceivePolicyGuard instead of arriving here, and `swapAndBridge` would revert on the output
@@ -19,7 +19,7 @@ contract Tempo_SwapProxy is SwapProxy {
 
     /// @dev TEMPO OVERRIDE: the parent accepts every exchange other than permit2.
     function _validateExchange(address exchange) internal pure override {
-        if (exchange == TempoLib.TIP403_REGISTRY) revert InvalidExchange();
+        if (TempoLib.isForbiddenTarget(exchange)) revert InvalidExchange();
     }
 }
 

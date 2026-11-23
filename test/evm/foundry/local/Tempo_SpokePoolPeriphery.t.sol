@@ -31,6 +31,7 @@ contract Tempo_SpokePoolPeripheryTest is Test {
     MintableERC20 tokenOut;
 
     address registry = TempoLib.TIP403_REGISTRY;
+    address guard = TempoLib.RECEIVE_POLICY_GUARD;
     address attacker = address(0xBAD);
     uint256 constant AMOUNT = 100e6;
 
@@ -46,6 +47,7 @@ contract Tempo_SpokePoolPeripheryTest is Test {
 
         vm.etch(registry, hex"00");
         vm.mockCall(registry, armCall, "");
+        vm.etch(guard, hex"00");
         tokenIn.mint(address(swapProxy), AMOUNT);
     }
 
@@ -69,6 +71,23 @@ contract Tempo_SpokePoolPeripheryTest is Test {
             armCall
         );
         assertEq(tokenIn.allowance(address(swapProxy), registry), 0);
+    }
+
+    function testRejectsGuardAsExchange() public {
+        bytes memory claimCall = abi.encodeWithSignature("claim(address,bytes)", attacker, hex"");
+        vm.mockCall(guard, claimCall, "");
+
+        vm.expectCall(guard, claimCall, 0);
+        vm.expectRevert(SwapProxy.InvalidExchange.selector);
+        vm.prank(attacker);
+        swapProxy.performSwap(
+            address(tokenIn),
+            address(tokenOut),
+            AMOUNT,
+            guard,
+            SpokePoolPeripheryInterface.TransferType.Approval,
+            claimCall
+        );
     }
 
     function testAllowsOtherExchanges() public {
