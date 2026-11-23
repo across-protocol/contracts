@@ -463,10 +463,11 @@ function extractContractAddresses(broadcastFile: BroadcastFile): Contract[] {
             } else {
               contractName = broadcastFile.scriptName.replace(/\.s\.sol$/, "").replace(/^Deploy/, "") || "UnknownProxy";
             }
-          } else if (["Tron_SpokePoolPeriphery", "Tron_SwapProxy"].includes(contractName)) {
-            // Tron variants (USDT-tolerant transfers) are the canonical periphery on Tron; file them under the
-            // mainline name so lookups resolve the same key on every chain.
-            contractName = contractName.replace(/^Tron_/, "");
+          } else if (/^(Tron_|Tempo_?)(SpokePoolPeriphery|SwapProxy|MulticallHandler)$/.test(contractName)) {
+            // Chain-specific variants (Tron USDT-tolerant transfers, Tempo TIP-403 registry blocking) are the
+            // canonical deployment on their chain; file them under the mainline name so lookups resolve the same
+            // key on every chain.
+            contractName = contractName.replace(/^(Tron_|Tempo_?)/, "");
           } else if (contractName.endsWith("_SpokePool")) {
             // skip the SpokePool implementation (the proxy, handled above, is the canonical address)
             continue;
