@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import { console } from "forge-std/console.sol";
 import { StdConstants } from "forge-std/StdConstants.sol";
 import { SpokePoolPeriphery, SwapProxy } from "../../contracts/periphery/SpokePoolPeriphery.sol";
+import { Tempo_SpokePoolPeriphery, Tempo_SwapProxy } from "../../contracts/periphery/Tempo_SpokePoolPeriphery.sol";
 import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 
 // How to run:
@@ -95,9 +96,13 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
 contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
     function _deploy(address permit2) internal override {
         address multicall3 = getMulticall3();
+        // Tempo gets the variant whose swap proxy refuses the TIP-403 registry as an exchange.
+        bytes memory creationCode = block.chainid == getChainId("TEMPO")
+            ? type(Tempo_SpokePoolPeriphery).creationCode
+            : type(SpokePoolPeriphery).creationCode;
         address periphery = _deployCreate2(
             bytes32(uint256(0x1236)),
-            abi.encodePacked(type(SpokePoolPeriphery).creationCode, abi.encode(permit2, multicall3))
+            abi.encodePacked(creationCode, abi.encode(permit2, multicall3))
         );
         console.log("Permit2:", permit2);
         console.log("Multicall3:", multicall3);
@@ -107,9 +112,12 @@ contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
 
 contract DeploySwapProxy is MultichainPeripheryDeployer {
     function _deploy(address permit2) internal override {
+        bytes memory creationCode = block.chainid == getChainId("TEMPO")
+            ? type(Tempo_SwapProxy).creationCode
+            : type(SwapProxy).creationCode;
         address swapProxy = _deployCreate2(
             bytes32(uint256(0x1235)),
-            abi.encodePacked(type(SwapProxy).creationCode, abi.encode(permit2))
+            abi.encodePacked(creationCode, abi.encode(permit2))
         );
         console.log("Permit2:", permit2);
         console.log("Swap proxy deployed to:", swapProxy);
