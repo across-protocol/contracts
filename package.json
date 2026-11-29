@@ -66,6 +66,7 @@
     "build-evm-foundry": "forge build",
     "test-evm": "yarn test-evm-foundry",
     "test-evm-foundry": "FOUNDRY_PROFILE=local-test forge test",
+    "test-ts": "mocha --require ts-node/register test/DeploymentUtils.ts",
     "test-svm": "IS_TEST=true yarn build-svm && yarn generate-svm-artifacts && yarn generate-svm-test-idls && anchor test --skip-build --validator legacy",
     "test-svm-production": "IS_TEST=false yarn build-svm-solana-verify && yarn generate-svm-artifacts && NODE_OPTIONS=--no-experimental-strip-types ts-node scripts/svm/testProduction.ts",
     "test-svm-gateway": "ts-node scripts/svm/testRealGateway.ts",

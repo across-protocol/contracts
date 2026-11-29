@@ -223,6 +223,8 @@ jobs:
       # Cross-chain operational scripts import Foundry ABIs (for example HubPool).
       - name: Typecheck SVM scripts
         run: yarn typecheck-svm-scripts
+      - name: Test TypeScript deployment utilities
+        run: yarn test-ts
   test-evm:
     name: EVM Tests
     needs: upload-evm-artifacts
