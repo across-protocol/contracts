@@ -1,13 +1,12 @@
 // This script finds the fillStatus (fillStatus + event) from a provided fillStatusPda.
 import * as anchor from "@anchor-lang/core";
-import { AnchorProvider, BN, Program } from "@anchor-lang/core";
+import { AnchorProvider, Program } from "@anchor-lang/core";
 import { address, createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import { SvmSpokeIdl } from "../../src/svm";
 
 import { readFillEventFromFillStatusPda } from "../../src/svm/web3-v2/solanaProgramUtils";
-import { program } from "@anchor-lang/core/dist/cjs/native/system";
 import { SvmSpoke } from "../../target/types/svm_spoke";
 
 // Set up the provider
@@ -55,7 +54,7 @@ async function findFillStatusFromFillStatusPda(): Promise<void> {
   try {
     const fillStatusResponse = await program.account.fillStatusAccount.fetch(fillStatusPda);
     fillStatus = Object.keys(fillStatusResponse.status)[0];
-  } catch (error) {
+  } catch {
     fillStatus = "filled";
   }
 

@@ -165,7 +165,7 @@ Both runners use `scripts/svm/localValidator.ts` for clean pinned checkouts, loc
 Gateway clones use SSH; `SVM_GATEWAY_CHECKOUT` avoids cloning when a clean checkout at the exact pin is available.
 Readiness requires a confirmed slot above 10, with bounded RPC requests. The validator is stopped and signal listeners
 are removed on startup failure and after the test callback, including failures. The focused helper tests run with
-`NODE_OPTIONS=--no-experimental-strip-types yarn ts-mocha -p tsconfig.test.json -t 15000 test/svm/Scripts.LocalValidator.ts`.
+`NODE_OPTIONS=--no-experimental-strip-types TS_NODE_PROJECT=tsconfig.test.json yarn mocha -r ts-node/register/transpile-only -t 15000 test/svm/Scripts.LocalValidator.ts`.
 
 Builds still run with existing checkouts; arbitrary prebuilt binaries are not accepted as conformance evidence.
 Dependency downloads and local validator ports require network permission in sandboxed environments.

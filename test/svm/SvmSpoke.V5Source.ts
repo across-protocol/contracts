@@ -1,5 +1,5 @@
 import * as anchor from "@anchor-lang/core";
-import { BN, Program } from "@anchor-lang/core";
+import { BN } from "@anchor-lang/core";
 import {
   ExtensionType,
   TOKEN_2022_PROGRAM_ID,
@@ -9,7 +9,6 @@ import {
   createInitializeTransferHookInstruction,
   createMint,
   getAccount,
-  getAssociatedTokenAddressSync,
   getMintLen,
   getOrCreateAssociatedTokenAccount,
   mintTo,
@@ -28,7 +27,6 @@ import { assert } from "chai";
 import { SvmSpokeClient } from "../../src/svm/clients";
 import { createHash } from "crypto";
 import { ethers } from "ethers";
-import { SvmSpoke } from "../../target/types/svm_spoke";
 import { readEventsUntilFound } from "../../src/svm/web3-v1";
 import { DepositFields, encodeDeposit, u64, vec, word as bytes32 } from "./v5Encoding";
 import { common } from "./SvmSpoke.common";
@@ -77,8 +75,7 @@ const signJit = (
 };
 
 describe("svm_spoke V5 source deposit", () => {
-  const { provider, connection, owner, initializeState, program } = common;
-  const svmSpoke = program as Program<SvmSpoke>;
+  const { provider, connection, owner, initializeState, program: svmSpoke } = common;
   const payer = (provider.wallet as anchor.Wallet).payer;
   const jitSigner = new ethers.Wallet("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80");
   const [vaultAuthority] = PublicKey.findProgramAddressSync([Buffer.from("vault_authority")], GATEWAY);

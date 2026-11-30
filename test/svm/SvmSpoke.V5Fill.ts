@@ -1,5 +1,5 @@
 import * as anchor from "@anchor-lang/core";
-import { BN, Program } from "@anchor-lang/core";
+import { BN } from "@anchor-lang/core";
 import {
   TOKEN_PROGRAM_ID,
   TOKEN_2022_PROGRAM_ID,
@@ -18,10 +18,8 @@ import {
 import { AccountMeta, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { assert } from "chai";
 import { createHash, randomBytes } from "crypto";
-import { ethers } from "ethers";
 import { calculateRelayHashUint8Array, hashNonEmptyMessage, readEventsUntilFound } from "../../src/svm/web3-v1";
 import { RelayData } from "../../src/types/svm";
-import { SvmSpoke } from "../../target/types/svm_spoke";
 import { encodeFill, encodeJit, u64, vec } from "./v5Encoding";
 import { common } from "./SvmSpoke.common";
 
@@ -32,8 +30,7 @@ const encodeContext = (stepId: Buffer, pathId: Buffer, submitter: PublicKey) =>
   Buffer.concat([stepId, pathId, submitter.toBuffer()]);
 
 describe("svm_spoke V5 destination fill", () => {
-  const { connection, owner, provider, chainId, initializeState, program, setCurrentTime } = common;
-  const svmSpoke = program as Program<SvmSpoke>;
+  const { connection, owner, provider, chainId, initializeState, program: svmSpoke, setCurrentTime } = common;
   const wallet = (provider.wallet as anchor.Wallet).payer;
   const [vaultAuthority] = PublicKey.findProgramAddressSync([Buffer.from("vault_authority")], GATEWAY);
   const [dispatchAuthority] = PublicKey.findProgramAddressSync(

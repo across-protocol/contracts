@@ -144,10 +144,10 @@ async function main() {
       const tests = spawnSync(
         "yarn",
         [
-          "ts-mocha",
+          "mocha",
           "--bail",
-          "-p",
-          "tsconfig.json",
+          "-r",
+          "ts-node/register/transpile-only",
           "-t",
           "1000000",
           "test/svm-gateway/PathVectors.ts",
@@ -158,6 +158,7 @@ async function main() {
           stdio: "inherit",
           env: {
             ...process.env,
+            TS_NODE_PROJECT: "tsconfig.json",
             ANCHOR_PROVIDER_URL: url,
             ANCHOR_WALLET: walletPath,
             SVM_GATEWAY_IDL_DIR: gatewayIdlDir,
