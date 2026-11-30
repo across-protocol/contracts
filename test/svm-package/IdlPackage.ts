@@ -162,12 +162,10 @@ describe("Production IDL package", function () {
     const sharedModules = [
       "index",
       "src/DeploymentUtils",
-      "src/consts",
       "utils/index",
       "utils/MerkleTree",
       "utils/constants",
       "utils/network",
-      "utils/utils",
     ];
     const publicFiles = new Set([
       "package.json",

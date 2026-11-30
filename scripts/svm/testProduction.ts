@@ -45,10 +45,10 @@ async function main() {
       const result = spawnSync(
         "yarn",
         [
-          "ts-mocha",
+          "mocha",
           "--bail",
-          "-p",
-          "tsconfig.json",
+          "-r",
+          "ts-node/register/transpile-only",
           "-t",
           "60000",
           "test/svm-production/Production.ts",
@@ -58,6 +58,7 @@ async function main() {
           stdio: "inherit",
           env: {
             ...process.env,
+            TS_NODE_PROJECT: "tsconfig.json",
             ANCHOR_PROVIDER_URL: url,
             ANCHOR_WALLET: walletPath,
             NODE_OPTIONS: "--no-experimental-strip-types",

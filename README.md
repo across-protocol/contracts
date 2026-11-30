@@ -23,7 +23,7 @@ The latest contract deployments can be found in `/broadcast/deployed-addresses.j
 
 ## Requirements
 
-This repository assumes you have [Node](https://nodejs.org/en/download/package-manager) installed, with a minimum version of 22.18.0. Depending on what you want to do with the repo you might also need [foundry](https://book.getfoundry.sh/getting-started/installation) and [anchor](https://www.anchor-lang.com/docs/installation) to also be installed. If you have build issues please ensure these are both installed first.
+This repository assumes you have [Node](https://nodejs.org/en/download/package-manager) installed, using the CI version 22.23.4 or a later patched Node 22 release. Depending on what you want to do with the repo you might also need [foundry](https://book.getfoundry.sh/getting-started/installation) and [anchor](https://www.anchor-lang.com/docs/installation) to also be installed. If you have build issues please ensure these are both installed first.
 
 Use Node 22 for SVM development. `Anchor.toml` pins Anchor 1.1.2 and Agave 4.1.2;
 install these versions instead of selecting a moving `latest` toolchain.
@@ -82,20 +82,20 @@ The draft remains based on the local Anchor conversion; it does not authorize de
 | Root `*Idl` / `*Anchor` and `dist/src/svm/assets/**`         | Stable Across JSON plus consumer-owned types; reviewed upstream Circle JSON for Circle programs |
 | Internal SVM domain types at `dist/src/types/**`             | Consumer-owned types using the published IDLs and validated SDK interfaces                      |
 | Root SVM helpers and `dist/src/svm/web3-v1/**`, `web3-v2/**` | Validated SDK helpers or equivalent consumer-owned implementations                              |
-| `MulticallHandlerCoder` / `AcrossPlusMessageCoder`           | SDK handwritten compilation and serialization; preserve legacy multicall and sponsored routes   |
+| `MulticallHandlerCoder` / `AcrossPlusMessageCoder`           | V5 Gateway command tapes for message execution; V4 Sponsored CCTP uses its dedicated periphery  |
 
 All `dist/src/svm/**` and `dist/src/types/**` files are physically absent from the tarball. The package build
 excludes internal SVM domain types; tests and scripts still compile them through their own configurations.
 An explicit `exports` map rejects their deep imports, and the `files` allowlist excludes stale/internal output even
 when packing without build scripts. There is
-no catch-all `dist` entry point. Anchor, web3.js v1, Borsh and buffer-layout are development dependencies for internal
+no catch-all `dist` entry point. Anchor, web3.js v1 and Borsh are development dependencies for internal
 code. Kit and Codama remain development dependencies only for the external packed-IDL consumer check.
 
 This cleanup is SVM-only. The following EVM/shared APIs remain supported and published:
 
 - Root deployment lookup functions, `DEPLOYMENTS`, `MerkleTree`, `EMPTY_MERKLE_ROOT`, constants and `getNodeUrl`.
-- Explicit compatibility paths for `dist/index`, `dist/src/DeploymentUtils`, `dist/src/consts` and
-  `dist/utils/{index,MerkleTree,constants,network,utils}`, including extensionless, `.js` and `.d.ts` variants.
+- Explicit compatibility paths for `dist/index`, `dist/src/DeploymentUtils` and
+  `dist/utils/{index,MerkleTree,constants,network}`, including extensionless, `.js` and `.d.ts` variants.
   The `dist` and `dist/utils` barrel aliases also remain; neither is a catch-all export.
 - Solidity sources at `contracts/**/*.sol`, ABI/bytecode at `dist/evm/artifacts/**/*.json`, deployment data at
   `dist/broadcast/deployed-addresses.json`, and `package.json`.
@@ -104,9 +104,8 @@ EVM artifact and deployment JSON paths retain extensionless CommonJS aliases. Th
 the explicit `.json` extension.
 
 Filesystem access to published EVM artifacts remains supported. Consumers can resolve
-`@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly;
-this does not require a package-exported artifact-discovery helper. Existing filesystem, numeric and seeded-wallet
-helpers in `dist/utils/utils` remain compatibility exports pending a separate consumer audit.
+`@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly.
+The parent build retired the deep paths `dist/utils/utils` and `dist/src/consts` in [#1601](https://github.com/across-protocol/contracts/pull/1601).
 
 An artifacts/data-only package is a separate follow-up. Moving shared Merkle utilities, constants, deployment
 lookup functions and other runtime helpers downstream requires an inventory of production, test, script and CI
@@ -298,7 +297,7 @@ export MAX_LEN=$(( 2 * $(stat -c %s target/deploy/$PROGRAM.so) )) # Reserve twic
 
 #### Initial deployment
 
-Deploy the program and set the upgrade authority to the multisig:
+Deploy the selected program and initialize its canonical IDL while `$KEYPAIR` holds upgrade authority:
 
 ```shell
 solana program deploy \
@@ -315,22 +314,18 @@ anchor idl init \
   --provider.wallet $KEYPAIR \
   --filepath target/idl/$PROGRAM.json \
   $PROGRAM_ID
-solana program set-upgrade-authority \
-  --url $RPC_URL \
-  --keypair $KEYPAIR \
-  --skip-new-upgrade-authority-signer-check \
-  $PROGRAM_ID \
-  --new-upgrade-authority $MULTISIG
 ```
 
 Update and commit `deployments/legacy-addresses.json` with the deployed program ID and deployment slot.
 
 Anchor 1.1.2 stores canonical IDLs in the separate Program Metadata program. Its authority follows the
-program upgrade authority; there is no separate `anchor idl set-authority` step. The sequence above initializes
-the canonical IDL before transferring program authority. If Squads already holds authority,
+program upgrade authority; there is no separate `anchor idl set-authority` step. Initialize the canonical IDL
+and complete the applicable program setup below before transferring program authority. If Squads already holds authority,
 perform the canonical metadata write through Squads as described below.
 
-`svm_spoke` also requires initialization and transfer of ownership on the first deployment:
+For `svm_spoke`, initialize the state while `$KEYPAIR` is still the program's upgrade authority.
+The script makes `$KEYPAIR` the initial local owner, then transfers local ownership to `$MULTISIG` via `--svmAdmin`.
+Program upgrade authority is transferred separately after setup. See the [initialization requirements](scripts/svm/README.md#initialize-a-fresh-spoke-deployment).
 
 ```shell
 anchor run initialize \
@@ -354,7 +349,7 @@ anchor run createVault \
   --originToken $MINT
 ```
 
-`sponsored_cctp_src_periphery` requires initialization and setting minimum deposit amount for supported burn token:
+For `sponsored_cctp_src_periphery`, initialize and set the minimum deposit amount for the supported burn token:
 
 ```shell
 # Replace --quoteSigner with actual quote signer address
@@ -368,6 +363,23 @@ anchor run setMinimumDepositSponsoredCctpSrc \
   --provider.wallet $KEYPAIR -- \
   --burnToken 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU \
   --amount 0
+```
+
+These sponsored CCTP scripts submit directly when `$KEYPAIR` holds upgrade authority. If authority has already
+been transferred to Squads, they simulate and export transactions for multisig execution instead. Execute and
+confirm the initialization transaction through Squads before running the minimum-deposit script, then execute
+its exported transaction through Squads as well; simulation alone does not update on-chain state.
+
+After completing the setup for the selected program, transfer its upgrade authority to the multisig if `$KEYPAIR`
+still holds it:
+
+```shell
+solana program set-upgrade-authority \
+  --url $RPC_URL \
+  --keypair $KEYPAIR \
+  --skip-new-upgrade-authority-signer-check \
+  $PROGRAM_ID \
+  --new-upgrade-authority $MULTISIG
 ```
 
 #### Upgrades

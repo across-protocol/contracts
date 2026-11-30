@@ -5,7 +5,7 @@ on:
     branches:
       - "master"
 env:
-  NODE_VERSION: 22.18
+  NODE_VERSION: "22.23.4"
 jobs:
   # Multiple jobs depend on having EVM and SVM artifacts available, so we upload them first in separate jobs.
   upload-svm-artifacts:
@@ -67,6 +67,7 @@ jobs:
           if-no-files-found: error
   lint-and-check-generated:
     name: Lint and Check Generated Files
+    needs: upload-svm-artifacts # Typed linting resolves the generated SVM clients and IDLs.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -86,6 +87,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
       - name: Install packages
         run: yarn install --frozen-lockfile --ignore-optional
+      - name: Download SVM artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: svm-artifacts-${{ runner.os }}-node-${{ env.NODE_VERSION }}
       - name: Lint js
         shell: bash
         run: yarn lint-js

@@ -20,6 +20,16 @@ devnet Spoke address is a legacy deployment, not a V5 target. These scripts reso
 independently of `Anchor.toml`; removing its devnet Spoke entry does not disable devnet script access. Other devnet tooling,
 including sponsored CCTP scripts, is retained.
 
+## Initialize a fresh Spoke deployment
+
+`initialize` requires the new program's current upgrade authority to sign and pay for the state account.
+The program verifies that the supplied `ProgramData` belongs to itself and names that signer as upgrade authority.
+Initialize before transferring or revoking upgrade authority. A multisig upgrade authority must invoke initialization
+through its signing flow; the CLI script requires an `ANCHOR_WALLET` that is itself the upgrade authority.
+The signer becomes the initial local owner; `--svmAdmin` transfers ownership afterward. Regenerate IDLs and clients
+before initializing, since the instruction now requires `thisProgram` and `programData` accounts.
+Existing deployments retain their state and must not be initialized again during an upgrade.
+
 ## Finalize an existing root/admin message or token transfer
 
 ```sh
@@ -142,7 +152,7 @@ test migration and the separate packed-IDL consumer check.
 
 `test/svm/Scripts.CctpV2.ts` covers attestation polling and error handling without public transactions. `test/svm/SvmSpoke.HandleReceiveMessage.ts` exercises the shared script finalizer against the local validator and CCTP V2 program, including root/admin calls, already-delivered messages and failed-message recovery. `test/svm/Scripts.CctpV2Tokens.ts` covers the token receiver against Circle's local programs: fee deductions, finalized/unfinalized thresholds, expected recipient enforcement, used-nonce recovery and retry after on-chain rejection.
 
-Run these with the repository's SVM suite (`yarn test-svm`); the attestation tests can also run alone with `yarn ts-mocha -p tsconfig.json -t 10000 test/svm/Scripts.CctpV2.ts`. Local fixtures bypass Circle signature verification; they do not validate production attestations or deployed configuration.
+Run these with the repository's SVM suite (`yarn test-svm`); the attestation tests can also run alone with `TS_NODE_PROJECT=tsconfig.json yarn mocha -r ts-node/register/transpile-only -t 10000 test/svm/Scripts.CctpV2.ts`. Local fixtures bypass Circle signature verification; they do not validate production attestations or deployed configuration.
 
 ## Package boundary
 

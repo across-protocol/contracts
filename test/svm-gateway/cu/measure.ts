@@ -96,7 +96,7 @@ async function send(label: string, instructions: TransactionInstruction[]) {
       assert.equal(receipt.meta?.err, null);
       assert.equal(typeof receipt.meta?.computeUnitsConsumed, "number");
       appendFileSync(receiptPath, JSON.stringify({ label, signature, ...receipt }) + "\n");
-      return receipt.meta!.computeUnitsConsumed!;
+      return receipt.meta.computeUnitsConsumed!;
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -160,7 +160,17 @@ async function main() {
     await send("setup:state", [
       await spoke.methods
         .initialize(new BN(stateSeed.toString()), 0, new BN(CHAIN_ID.toString()), 0, owner, 3600, 14400)
-        .accountsStrict({ signer: owner, state, systemProgram: SystemProgram.programId })
+        .accountsStrict({
+          signer: owner,
+          state,
+          ...(mode === "v5"
+            ? {
+                thisProgram: SPOKE,
+                programData: pda(new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111"), SPOKE.toBuffer()),
+              }
+            : {}),
+          systemProgram: SystemProgram.programId,
+        })
         .instruction(),
     ]);
     await send("setup:clock", [
@@ -302,10 +312,10 @@ async function main() {
           })
           .instruction(),
       ]);
-      const filled = spoke.coder.accounts.decode(
+      const filled = spoke.coder.accounts.decode<{ status: object; relayer: PublicKey }>(
         "fillStatusAccount",
         (await connection.getAccountInfo(status))!.data
-      ) as { status: object; relayer: PublicKey };
+      );
       assert("filled" in filled.status);
       assert(filled.relayer.equals(owner));
       assert.equal((await getAccount(connection, recipientAta)).amount, AMOUNT);
@@ -344,7 +354,7 @@ async function main() {
       salt: seed(`${sample}:path-salt`),
       message: tape(commands),
     });
-    async function execute(
+    const execute = async (
       name: Case,
       selected: Path,
       jit: Buffer[],
@@ -352,7 +362,7 @@ async function main() {
       extra: AccountMeta[],
       approval = 0,
       details: Record<string, string | number> = {}
-    ) {
+    ) => {
       const params = executeParams(selected, pathId(selected), [], jit, funds);
       const discriminator = gateway.idl.accounts!.find(({ name }) => name === "executeParamsAccount")!.discriminator;
       const digest = Buffer.from(sha256(Buffer.concat([Buffer.from(discriminator), params])), "hex");
@@ -398,7 +408,7 @@ async function main() {
         bufferBump,
         ...details,
       });
-    }
+    };
     await prepare();
     const depositInput = spoke.coder.types.encode("v5AdapterInput", {
       depositV1: [
@@ -492,10 +502,10 @@ async function main() {
         0,
         { statusBump }
       );
-      const filled = spoke.coder.accounts.decode(
+      const filled = spoke.coder.accounts.decode<{ status: object; rentRecipient: PublicKey }>(
         "fillStatusAccount",
         (await connection.getAccountInfo(status))!.data
-      ) as { status: object; rentRecipient: PublicKey };
+      );
       assert("filled" in filled.status);
       assert(filled.rentRecipient.equals(fillPayer));
       assert.equal((await getAccount(connection, recipientAta)).amount, AMOUNT);

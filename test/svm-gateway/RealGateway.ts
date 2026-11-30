@@ -283,12 +283,12 @@ describe("SVM V5 with the pinned real Gateway", () => {
         const signature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: true });
         await connection.confirmTransaction(signature, "confirmed");
         const receipt = await confirmedReceipt(signature);
-        assert.isNotNull(receipt!.meta!.err, "must be a failed transaction, never an accepted fill event");
+        assert.isNotNull(receipt.meta!.err, "must be a failed transaction, never an accepted fill event");
         return {
           signature,
           failedReceipt: {
-            logs: receipt!.meta!.logMessages ?? [],
-            attemptedEvents: processEventFromTx(receipt!, [spoke]),
+            logs: receipt.meta!.logMessages ?? [],
+            attemptedEvents: processEventFromTx(receipt, [spoke]),
           },
         };
       }
@@ -930,8 +930,8 @@ describe("SVM V5 with the pinned real Gateway", () => {
         assert.isTrue(inputAccount.owner.equals(vaultAuthority));
         assert.isNull(inputAccount.delegate, "full swap consumes the exact delegate allowance");
         const receipt = await confirmedReceipt(signature);
-        assert.isTrue(receipt!.meta!.logMessages!.some((log) => log.startsWith(`Program ${SWAP_PROGRAM} invoke`)));
-        assert.equal(processEventFromTx(receipt!, [spoke]).filter((e) => e.name === "filledRelay").length, 1);
+        assert.isTrue(receipt.meta!.logMessages!.some((log) => log.startsWith(`Program ${SWAP_PROGRAM} invoke`)));
+        assert.equal(processEventFromTx(receipt, [spoke]).filter((e) => e.name === "filledRelay").length, 1);
         const settled = await connection.getMultipleAccountsInfo(watched);
         await expectFailure(execute(dst, opts), "RelayFilled");
         assert.deepEqual(await connection.getMultipleAccountsInfo(watched), settled);
@@ -1085,10 +1085,10 @@ describe("SVM V5 with the pinned real Gateway", () => {
     assert.isTrue(input.owner.equals(vaultAuthority));
     assert.isNull(input.delegate);
     const receipt = await confirmedReceipt(signature);
-    const logs = receipt!.meta!.logMessages!;
+    const logs = receipt.meta!.logMessages!;
     assert.isTrue(logs.some((log) => log.startsWith(`Program ${SWAP_PROGRAM} invoke`)));
     assert.isTrue(logs.some((log) => log.startsWith(`Program ${qualityPlanner.programId} invoke`)));
-    assert.equal(processEventFromTx(receipt!, [spoke]).filter((e) => e.name === "filledRelay").length, 1);
+    assert.equal(processEventFromTx(receipt, [spoke]).filter((e) => e.name === "filledRelay").length, 1);
     const settled = await connection.getMultipleAccountsInfo(watched);
     await expectFailure(execute(dst, { ...opts, jit }), "RelayFilled");
     assert.deepEqual(await connection.getMultipleAccountsInfo(watched), settled);

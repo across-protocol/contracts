@@ -4,7 +4,7 @@ import * as anchor from "@anchor-lang/core";
 import { AnchorProvider } from "@anchor-lang/core";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { getSponsoredCctpSrcPeripheryProgram, readProgramEvents } from "../../../src/svm/web3-v1";
+import { getSponsoredCctpSrcPeripheryProgram } from "../../../src/svm/web3-v1";
 import { PublicKey, Transaction } from "@solana/web3.js";
 
 // Set up the provider

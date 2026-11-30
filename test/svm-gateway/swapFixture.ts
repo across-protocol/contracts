@@ -95,7 +95,7 @@ export async function createSwapFixture(
   executorAuthority: PublicKey,
   recipient: PublicKey
 ) {
-  const program = new Program(swapIdl as Idl, provider);
+  const program = new Program(swapIdl, provider);
   const connection = provider.connection;
   const outputMint = await createMint(connection, wallet, wallet.publicKey, null, 6);
   const ata = async (mint: PublicKey, owner: PublicKey) =>

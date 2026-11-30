@@ -1,7 +1,7 @@
 import { BN } from "@anchor-lang/core";
 import { Commitment, Connection, Keypair, PublicKey } from "@solana/web3.js";
 import * as crypto from "crypto";
-import { BigNumber, ethers } from "ethers";
+import { ethers } from "ethers";
 import {
   calculateRelayHashUint8Array,
   findProgramAddress,
@@ -11,7 +11,7 @@ import {
 } from "../../src/svm/web3-v1";
 
 import { MerkleTree } from "../../utils/MerkleTree";
-import { RelayerRefundLeaf, RelayerRefundLeafType } from "../../src/types/svm";
+import { RelayerRefundLeaf, RelayerRefundLeafSolana, RelayerRefundLeafType } from "../../src/types/svm";
 
 export { calculateRelayHashUint8Array, findProgramAddress, readEvents, readProgramEvents };
 
@@ -69,12 +69,12 @@ export function buildRelayerRefundMerkleTree({
   svmRelayers?: PublicKey[];
   evmRelayers?: string[];
   evmTokenAddress?: string;
-  evmRefundAmounts?: BigNumber[];
+  evmRefundAmounts?: bigint[];
   svmRefundAmounts?: BN[];
 }): { relayerRefundLeaves: RelayerRefundLeafType[]; merkleTree: MerkleTree<RelayerRefundLeafType> } {
   const relayerRefundLeaves: RelayerRefundLeafType[] = [];
 
-  const createSolanaLeaf = (index: number) => ({
+  const createSolanaLeaf = (index: number): RelayerRefundLeafSolana => ({
     isSolana: true,
     leafId: new BN(index),
     chainId: new BN(chainId),
@@ -84,16 +84,15 @@ export function buildRelayerRefundMerkleTree({
     refundAmounts: svmRefundAmounts || [new BN(randomBigInt(2).toString()), new BN(randomBigInt(2).toString())],
   });
 
-  const createEvmLeaf = (index: number) =>
-    ({
-      isSolana: false,
-      leafId: BigNumber.from(index),
-      chainId: BigNumber.from(chainId),
-      amountToReturn: BigNumber.from(0),
-      l2TokenAddress: evmTokenAddress ?? randomAddress(),
-      refundAddresses: evmRelayers || [randomAddress(), randomAddress()],
-      refundAmounts: evmRefundAmounts || [BigNumber.from(randomBigInt()), BigNumber.from(randomBigInt())],
-    }) as RelayerRefundLeaf;
+  const createEvmLeaf = (index: number): RelayerRefundLeaf => ({
+    isSolana: false,
+    leafId: BigInt(index),
+    chainId: BigInt(chainId),
+    amountToReturn: 0n,
+    l2TokenAddress: evmTokenAddress ?? randomAddress(),
+    refundAddresses: evmRelayers || [randomAddress(), randomAddress()],
+    refundAmounts: evmRefundAmounts || [randomBigInt(), randomBigInt()],
+  });
 
   if (mixLeaves) {
     let solanaIndex = 0;

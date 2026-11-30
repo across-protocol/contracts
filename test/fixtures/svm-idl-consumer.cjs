@@ -196,6 +196,7 @@ async function main() {
     "svm/idl/token_messenger_minter_v2.json",
     "svm/idl/test.json",
     "dist/utils/internal",
+    ...["dist/utils/utils", "dist/src/consts"].flatMap((name) => [name, name + ".js", name + ".d.ts"]),
     "dist/scripts/internal",
   ]) {
     assert.throws(() => require.resolve(`@across-protocol/contracts/${subpath}`), {
@@ -222,17 +223,12 @@ async function main() {
   assert.equal(contracts.CHAIN_IDs.MAINNET, 1);
   process.env.NODE_URL_1 = "https://example.invalid";
   assert.equal(contracts.getNodeUrl(1), "https://example.invalid");
-  const evmUtils = require("@across-protocol/contracts/dist/utils/utils");
-  assert.equal(evmUtils.toWei("1").toString(), "1000000000000000000");
-  for (const name of ["seedWallet", "seedContract", "getAllFilesInPath"])
-    assert.equal(typeof evmUtils[name], "function");
   const artifactPath = require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool.json");
   const artifact = JSON.parse(readFileSync(artifactPath, "utf8"));
   assert.equal(require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool"), artifactPath);
   assert.deepEqual(require("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool"), artifact);
   assert(artifact.abi.some(({ name }) => name === "proposeRootBundle"));
   assert.equal(typeof artifact.bytecode, "string");
-  assert.deepEqual(evmUtils.findArtifactFromPath("HubPool", path.dirname(artifactPath)), artifact);
   assert(
     readFileSync(require.resolve("@across-protocol/contracts/contracts/hub-pool/HubPool.sol"), "utf8").includes(
       "contract HubPool"
@@ -241,12 +237,10 @@ async function main() {
   for (const name of [
     "index",
     "src/DeploymentUtils",
-    "src/consts",
     "utils/index",
     "utils/MerkleTree",
     "utils/constants",
     "utils/network",
-    "utils/utils",
   ])
     assert.deepEqual(
       require(`@across-protocol/contracts/dist/${name}.js`),
