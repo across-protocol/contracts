@@ -26,7 +26,7 @@ import { MerkleTree } from "../../utils/MerkleTree";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import { getSpokePoolProgram, loadExecuteRelayerRefundLeafParams, relayerRefundHashFn } from "../../src/svm/web3-v1";
-import { RelayerRefundLeafSolana, RelayerRefundLeafType } from "../../src/types/svm";
+import { RelayerRefundLeafType } from "../../src/types/svm";
 
 // Set up the provider
 const provider = AnchorProvider.env();
@@ -162,7 +162,7 @@ async function testBundleLogic(): Promise<void> {
 
   // Execute the single leaf
   const proof = merkleTree.getProof(relayerRefundLeaf).map((p) => Array.from(p));
-  const leaf = relayerRefundLeaf as RelayerRefundLeafSolana;
+  const leaf = relayerRefundLeaf;
 
   // Load the instruction parameters
   const proofAsNumbers = proof.map((p) => Array.from(p));

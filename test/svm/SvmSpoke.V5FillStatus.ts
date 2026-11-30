@@ -1,16 +1,15 @@
 import * as anchor from "@anchor-lang/core";
-import { BN, Program } from "@anchor-lang/core";
+import { BN } from "@anchor-lang/core";
 import { Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { assert } from "chai";
 import { randomBytes } from "crypto";
-import { SvmSpoke } from "../../target/types/svm_spoke";
 import { common } from "./SvmSpoke.common";
 import { getSpokePoolProgram } from "../../src/svm/web3-v1";
 import { closeExpiredFillStatuses } from "../../scripts/svm/closeRelayerPdas";
 
 describe("svm_spoke V5 fill-status payer", () => {
   const { connection, provider } = common;
-  const program = common.program as Program<SvmSpoke>;
+  const program = common.program;
   const providerPayer = (provider.wallet as anchor.Wallet).payer;
 
   const fillPayer = (submitter: PublicKey) =>

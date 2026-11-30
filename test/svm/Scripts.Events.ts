@@ -233,13 +233,13 @@ describe("Internal event query scripts", () => {
     await captureOutput(async (logs) => {
       const rpc = historyRpc({ requested: receipt(request), first: receipt(), second: receipt() });
       const getTransaction = rpc.getTransaction.bind(rpc);
-      rpc.getTransaction = (async (signature: string) => {
+      rpc.getTransaction = async (signature: string) => {
         if (signature === "second") {
           assert.lengthOf(logs, 1);
           assert.include(JSON.parse(logs[0]), { name: "filledRelay", signature: "first", slot: 42 });
         }
         return getTransaction(signature);
-      }) as typeof rpc.getTransaction;
+      };
       const selected = new Program({ ...SvmSpokeIdl, address: program.programId.toBase58() }, { connection: rpc });
       await queryEvents(selected, "FilledRelay", true);
       assert.lengthOf(logs, 2);
@@ -267,7 +267,7 @@ describe("Internal event query scripts", () => {
       },
     } as unknown as Connection;
     try {
-      for await (const _event of readEventsForAddress(rpc, program, pda)) assert.fail("Unexpected event");
+      await readEventsForAddress(rpc, program, pda).next();
       assert.fail("Expected RPC failure");
     } catch (error) {
       assert.equal((error as Error).message, "RPC unavailable");

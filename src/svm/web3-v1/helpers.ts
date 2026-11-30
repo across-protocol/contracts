@@ -1,14 +1,12 @@
 import { AnchorProvider } from "@anchor-lang/core";
-import { BigNumber } from "@ethersproject/bignumber";
-import { ethers } from "ethers";
+import { keccak_256 } from "@noble/hashes/sha3.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
 /**
  * Returns the chainId for a given solana cluster.
  */
-export const getSolanaChainId = (cluster: "devnet" | "mainnet"): BigNumber => {
-  return BigNumber.from(
-    BigInt(ethers.utils.keccak256(ethers.utils.toUtf8Bytes(`solana-${cluster}`))) & BigInt("0xFFFFFFFFFFFF")
-  );
+export const getSolanaChainId = (cluster: "devnet" | "mainnet"): bigint => {
+  return BigInt("0x" + bytesToHex(keccak_256(utf8ToBytes(`solana-${cluster}`)))) & BigInt("0xFFFFFFFFFFFF");
 };
 
 /**

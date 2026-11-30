@@ -1,9 +1,7 @@
 import * as anchor from "@anchor-lang/core";
-import { array, enums, object, optional, string, union, nullable, Infer, coerce } from "superstruct";
-import { ethers } from "ethers";
-import { assert } from "superstruct";
+import { array, assert, enums, object, optional, string, union, nullable, Infer, coerce } from "superstruct";
 import { readUInt256BE } from "./relayHashUtils";
-import { addressOrBase58ToBytes32 } from "./conversionUtils";
+import { addressOrBase58ToBytes32, hexToBytesStrict } from "./conversionUtils";
 
 // Index positions to decode Message Header from
 // https://developers.circle.com/cctp/technical-guide#message-header
@@ -39,11 +37,11 @@ export type TokenMessengerV2MessageBody = {
   version: number;
   burnToken: anchor.web3.PublicKey;
   mintRecipient: anchor.web3.PublicKey;
-  amount: BigInt;
+  amount: bigint;
   messageSender: anchor.web3.PublicKey;
-  maxFee: BigInt;
-  feeExecuted: BigInt;
-  expirationBlock: BigInt;
+  maxFee: bigint;
+  feeExecuted: bigint;
+  expirationBlock: bigint;
   hookData: Buffer;
 };
 
@@ -54,7 +52,7 @@ export type MessageHeaderV2 = {
   version: number;
   sourceDomain: number;
   destinationDomain: number;
-  nonce: BigInt;
+  nonce: bigint;
   sender: anchor.web3.PublicKey;
   recipient: anchor.web3.PublicKey;
   destinationCaller: anchor.web3.PublicKey;
@@ -115,10 +113,8 @@ export const encodeMessageHeaderV2 = (header: MessageHeaderV2): Buffer => {
   message.writeUInt32BE(header.version, HEADER_VERSION_INDEX);
   message.writeUInt32BE(header.sourceDomain, SOURCE_DOMAIN_INDEX);
   message.writeUInt32BE(header.destinationDomain, DESTINATION_DOMAIN_INDEX);
-  Buffer.from(ethers.utils.zeroPad(ethers.BigNumber.from(header.nonce.toString()).toHexString(), 32)).copy(
-    message,
-    NONCE_INDEX
-  );
+  if (header.nonce < 0n || header.nonce >= 2n ** 256n) throw new RangeError("Nonce exceeds uint256 range");
+  Buffer.from(header.nonce.toString(16).padStart(64, "0"), "hex").copy(message, NONCE_INDEX);
   header.sender.toBuffer().copy(message, HEADER_SENDER_INDEX);
   header.recipient.toBuffer().copy(message, HEADER_RECIPIENT_INDEX);
   header.destinationCaller.toBuffer().copy(message, DESTINATION_CALLER_INDEX);
@@ -234,8 +230,8 @@ export async function getV2BurnAttestation(
       isMatchingV2BurnMessage(sourceMessage, message.decodedMessage)
     ) {
       return {
-        destinationMessage: Buffer.from(ethers.utils.arrayify(message.message)),
-        attestation: Buffer.from(ethers.utils.arrayify(message.attestation)),
+        destinationMessage: Buffer.from(hexToBytesStrict(message.message)),
+        attestation: Buffer.from(hexToBytesStrict(message.attestation)),
       };
     }
   }
@@ -250,7 +246,6 @@ export async function getV2Messages(
   srcDomain: number,
   irisApiUrl: string
 ): Promise<{ message: Buffer; attestation: Buffer }[]> {
-  console.log("Fetching V2 attestations and messages for tx...", txHash);
   for (;;) {
     const attestationResponse = await (
       await fetch(`${irisApiUrl}/v2/messages/${srcDomain}/?transactionHash=${txHash}`)
@@ -259,8 +254,8 @@ export async function getV2Messages(
       assert(attestationResponse, AttestationResponse);
       if (attestationResponse.messages.every((message) => message.status === "complete")) {
         return attestationResponse.messages.map((message) => ({
-          message: Buffer.from(ethers.utils.arrayify(message.message)),
-          attestation: Buffer.from(ethers.utils.arrayify(message.attestation)),
+          message: Buffer.from(hexToBytesStrict(message.message)),
+          attestation: Buffer.from(hexToBytesStrict(message.attestation)),
         }));
       }
     }
@@ -297,7 +292,7 @@ function isMatchingV2BurnMessage(
     // feeExecuted is only set on destination
     // expirationBlock is only set on destination
     sourceMessage.messageBody.hookData.equals(
-      Buffer.from(ethers.utils.arrayify(destinationMessage.decodedMessageBody.hookData || "0x"))
+      Buffer.from(hexToBytesStrict(destinationMessage.decodedMessageBody.hookData || "0x"))
     )
   );
 }

@@ -4,11 +4,10 @@
 // account (anchor idl write-buffer) and set its authority to the Squads multisig (anchor idl set-authority).
 // Use --closeIdl instead of --idlBuffer to close the canonical legacy IDL before upgrading the program binary.
 
-import { PublicKey } from "@solana/web3.js";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { AccountMeta, Transaction, TransactionInstruction } from "@solana/web3.js";
-import { sha256 } from "@noble/hashes/sha2";
+import { AccountMeta, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import bs58 from "bs58";
 
 // Parse arguments

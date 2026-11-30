@@ -105,6 +105,8 @@ lib/                 # External dependencies (git submodules)
 
 ## Build & Test Commands
 
+CI and publishing use Node.js 22.23.4, the October 2026 security release. Keep both workflow pins aligned when updating Node.
+
 ```bash
 yarn pin-foundry                      # Switch local Foundry to the version in .foundry-version (CI uses the same)
 yarn build-evm-foundry                # Foundry build
@@ -185,7 +187,7 @@ Prioritize security, succinctness, and DRY code.
 
 ## Linting
 
-Run `yarn lint-fix` to auto-fix all lint issues. For checking only: `yarn lint-solidity` (Solhint) and `yarn lint-js` (Prettier).
+Run `yarn lint-fix` to auto-fix all lint issues. For checking only: `yarn lint-solidity` (Solhint) and `yarn lint-js` (ESLint + Prettier; ESLint needs the generated SVM artifacts).
 
 ## License
 
