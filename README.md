@@ -116,10 +116,10 @@ candidate packages. Track repository inventories, adoption status and validation
 tracker. Validate multicall compilation, sponsored burns, historical indexing, test fixtures, unsupported
 fee-estimation handling and V2 tokenless finalization where applicable. SDK generation alone does not establish V2/light-chain behavior or consumer adoption.
 
-Choose a fresh breaking prerelease through the normal GitHub release workflow only after those gates pass.
-This draft intentionally leaves the existing package version unchanged; do not republish that version with the new
-boundary. Set `package.json` and the matching `v<version>` release tag together, mark prereleases accordingly,
-and record the tarball hash, IDL/generator pins and matching separate binary archives in the release handoff.
+Publish a fresh beta through the GitHub prerelease workflow so consumers can validate the exact npm tarball.
+Set `package.json` and the matching `v<version>` tag together. Record the tarball hash, IDL/generator pins
+and matching binary archives in the release handoff. Complete the consumer checks above before merging
+the export removal or publishing a stable release.
 
 Compatibility change from `6.0.0-beta.3`: the test program's root `TestIdl` and `TestAnchor` exports and
 `dist/src/svm/assets/idl/test.json`, `dist/src/svm/assets/test.js` and `dist/src/svm/assets/test.d.ts` are removed.
