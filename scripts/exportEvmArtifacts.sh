@@ -1,11 +1,19 @@
 #!/bin/sh
-# Extracts ABI and bytecode from Foundry's out/ artifacts into dist/evm/artifacts/ for npm publishing.
+# Extracts ABI and bytecode from Foundry's out/ artifacts for npm publishing:
+#
+#   evm/abi/<Contract>.json   The ABI.
+#   evm/bin/<Contract>.bin    The creation bytecode, as 0x-prefixed hex. Only for contracts that can be deployed.
+#
 # This avoids shipping the full out/ directory (~1 GB of ASTs, storage layouts, etc.)
 # while still providing ABIs and bytecode for downstream consumers (e.g. typechain, tests).
+#
+# The files are named by contract alone, so that a consumer can ask for a contract without knowing which source
+# file declares it or how Foundry lays out its output.
 set -e
 
 OUT_DIR="out"
-ARTIFACTS_DIR="dist/evm/artifacts"
+ABI_DIR="evm/abi"
+BIN_DIR="evm/bin"
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required but not installed." >&2
@@ -16,6 +24,10 @@ if [ ! -d "$OUT_DIR" ]; then
   echo "Error: $OUT_DIR not found. Run 'forge build' first." >&2
   exit 1
 fi
+
+# The files are checked against one another below, so none may be left from an earlier run.
+rm -rf "$ABI_DIR" "$BIN_DIR"
+mkdir -p "$ABI_DIR" "$BIN_DIR"
 
 exported=0
 skipped=0
@@ -45,14 +57,34 @@ for sol_dir in "$OUT_DIR"/*.sol; do
       continue
     fi
 
-    bytecode=$(jq -c '.bytecode.object // empty' "$json_file" 2>/dev/null) || true
+    bytecode=$(jq -r '.bytecode.object // empty' "$json_file" 2>/dev/null) || true
 
-    dest_dir="$ARTIFACTS_DIR/$dir_name"
-    mkdir -p "$dest_dir"
-    if [ -n "$bytecode" ] && [ "$bytecode" != '""' ]; then
-      printf '{"abi":%s,"bytecode":%s}' "$abi" "$bytecode" > "$dest_dir/$(basename "$json_file")"
-    else
-      printf '{"abi":%s}' "$abi" > "$dest_dir/$(basename "$json_file")"
+    # Bytecode that links a library cannot be deployed without knowing where the library's address goes.
+    # No contract links one today; publish that information before one does.
+    if ! jq -e '(.bytecode.linkReferences // {}) | length == 0' "$json_file" >/dev/null; then
+      echo "Error: $json_file links a library, which the published bytecode does not describe." >&2
+      exit 1
+    fi
+
+    # Two source files can declare the same interface, which is fine, but two different contracts of one name
+    # could not both be published.
+    contract=$(basename "$json_file" .json)
+    abi_file="$ABI_DIR/$contract.json"
+    bin_file="$BIN_DIR/$contract.bin"
+    # An interface or an abstract contract has no bytecode ("0x"), and gets no file for it.
+    if [ "$bytecode" = "0x" ]; then
+      bytecode=""
+    fi
+    if [ -f "$abi_file" ]; then
+      if [ "$(cat "$abi_file")" != "$abi" ] || [ "$(cat "$bin_file" 2>/dev/null || true)" != "$bytecode" ]; then
+        echo "Error: two different contracts are named $contract (one is in $dir_name)." >&2
+        exit 1
+      fi
+    fi
+
+    printf '%s' "$abi" > "$abi_file"
+    if [ -n "$bytecode" ]; then
+      printf '%s' "$bytecode" > "$bin_file"
     fi
     exported=$(( exported + 1 ))
   done
@@ -63,4 +95,4 @@ if [ "$exported" -eq 0 ]; then
   exit 1
 fi
 
-echo "Exported $exported EVM artifacts to $ARTIFACTS_DIR, skipped $skipped, filtered $filtered"
+echo "Exported $exported EVM ABIs to $ABI_DIR, skipped $skipped, filtered $filtered"

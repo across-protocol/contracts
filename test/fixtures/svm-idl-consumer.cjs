@@ -223,12 +223,15 @@ async function main() {
   assert.equal(contracts.CHAIN_IDs.MAINNET, 1);
   process.env.NODE_URL_1 = "https://example.invalid";
   assert.equal(contracts.getNodeUrl(1), "https://example.invalid");
-  const artifactPath = require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool.json");
-  const artifact = JSON.parse(readFileSync(artifactPath, "utf8"));
-  assert.equal(require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool"), artifactPath);
-  assert.deepEqual(require("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool"), artifact);
-  assert(artifact.abi.some(({ name }) => name === "proposeRootBundle"));
-  assert.equal(typeof artifact.bytecode, "string");
+  const abi = require("@across-protocol/contracts/evm/abi/HubPool.json");
+  assert(abi.some(({ name }) => name === "proposeRootBundle"));
+  const bytecode = readFileSync(require.resolve("@across-protocol/contracts/evm/bin/HubPool.bin"), "utf8");
+  assert.match(bytecode, /^0x(?:[0-9a-f]{2})+$/);
+  // An interface has an ABI and nothing to deploy.
+  assert(Array.isArray(require("@across-protocol/contracts/evm/abi/HubPoolInterface.json")));
+  assert.throws(() => require.resolve("@across-protocol/contracts/evm/bin/HubPoolInterface.bin"));
+  // The artifacts used to follow Foundry's layout, under dist. That path is gone.
+  assert.throws(() => require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool.json"));
   assert(
     readFileSync(require.resolve("@across-protocol/contracts/contracts/hub-pool/HubPool.sol"), "utf8").includes(
       "contract HubPool"

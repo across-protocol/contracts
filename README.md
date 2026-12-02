@@ -95,11 +95,16 @@ This cleanup is SVM-only. The following EVM/shared APIs remain supported and pub
 - Explicit compatibility paths for `dist/index`, `dist/src/DeploymentUtils` and
   `dist/utils/{index,MerkleTree,constants,network}`, including extensionless, `.js` and `.d.ts` variants.
   The `dist` and `dist/utils` barrel aliases also remain; neither is a catch-all export.
-- Solidity sources at `contracts/**/*.sol`, ABI/bytecode at `dist/evm/artifacts/**/*.json`, deployment data at
-  `dist/broadcast/deployed-addresses.json`, and `package.json`.
+- Solidity sources at `contracts/**/*.sol`, ABIs at `evm/abi/<Contract>.json`, creation bytecode at
+  `evm/bin/<Contract>.bin`, deployment data at `dist/broadcast/deployed-addresses.json`, and `package.json`.
 
-EVM artifact and deployment JSON paths retain extensionless CommonJS aliases. The stable SVM IDL paths require
-the explicit `.json` extension.
+The deployment JSON path retains an extensionless CommonJS alias. The EVM ABI, EVM bytecode and SVM IDL paths
+require their explicit extension.
+
+EVM ABIs and bytecode are named by contract alone. The bytecode is `0x`-prefixed hex, and is published only for
+contracts that can be deployed: an interface or an abstract contract has an ABI and no `.bin` file. Both were
+previously published together at `dist/evm/artifacts/<SourceFile>.sol/<Contract>.json`, following Foundry's
+layout; that path is no longer published.
 
 Filesystem access to published EVM artifacts remains supported. Consumers can resolve
 `@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly.
