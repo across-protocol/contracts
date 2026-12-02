@@ -170,9 +170,6 @@ Codama client generation has been removed from the normal build. Only the isolat
 [packed-IDL consumer fixture](../../test/fixtures/svm-idl-consumer.cjs) generates temporary Codama clients to
 verify that consumers can use the three published Across IDLs.
 
-Production integration logic such as
-attestation handling, receiver account selection, transaction construction and handwritten multicall compilation
-belongs downstream (principally in SDK). Historical V1 decoding/recovery, if needed, must be implemented downstream.
-
-This is an unreleased packaging draft: merge/release requires validated consumer replacements and preserved
-legacy route support. See the [migration gate](../../README.md#breaking-package-boundary-unreleased-draft).
+Consumers use the SDK or their own implementations for attestation handling, receiver account selection,
+transaction construction and historical V1 recovery. The handwritten legacy multicall coders are internal
+to this repo. See the [v6 package changes](../../README.md#breaking-package-changes-in-v6) for replacement imports.

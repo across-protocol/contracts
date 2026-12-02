@@ -38,8 +38,7 @@ CJS/ESM loading, TypeScript consumer resolution and retained EVM/shared interfac
 
 The fixture and its CI lane remain required after production runtime removal. SDK-owned generation must retain
 generated API assertions, golden codec vectors, account resolution and production event-security regressions in
-its own validated suite. The [unreleased package boundary](../../README.md#breaking-package-boundary-unreleased-draft)
-remains gated on validated downstream replacements; this fixture does not prove consumer release readiness.
+its own suite. The [v6 package changes](../../README.md#breaking-package-changes-in-v6) link to downstream adoption checks.
 
 ## Reproducible CU comparison
 
@@ -373,12 +372,12 @@ before creating accounts or sending transactions.
 
 Standalone consumers retained in this repository are `programs/multicall-handler`, its Anchor deployment entries,
 `test/svm/MulticallHandler.ts`, internal `MulticallHandlerCoder`/`AcrossPlusMessageCoder` helpers, the program connector,
-and the published MulticallHandler JSON IDL. Downstream SDK helpers preserve standalone legacy route support.
-The package boundary does not close or redeploy this program. Internal generated Anchor artifacts live in
+and the published MulticallHandler JSON IDL. Consumers can generate clients from that IDL for the deployed
+legacy program. V5 destination actions use Gateway command tapes. Internal generated Anchor artifacts live in
 ignored `src/svm/assets`; regenerate production assets before test-only IDLs.
 
-Follow the [deployment sequence](../../programs/svm-spoke/V5_ADAPTER_SPEC.md#deployment-sequencing) to disable old
-routes and reconcile the in-flight window before upgrading. Production cutover requires API and relayer support
+Follow the [deployment sequence](../../programs/svm-spoke/V5_ADAPTER_SPEC.md#deployment-sequencing) to keep old
+routes disabled and carry forward the completed shutdown reconciliation. Production cutover requires API and relayer support
 for the replacement path and validation of the exact supported swap instruction/version. Owner-bound venues need
 their own reviewed staging adapter. The tested JIT route does not enable arbitrary swap programs,
 separate-auction prefunded chaining, or aggregate fills.

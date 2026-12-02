@@ -47,7 +47,7 @@ The npm package exposes these stable JSON paths for downstream Anchor clients an
 `svm_spoke` is the V5 interface. `multicall_handler` and `sponsored_cctp_src_periphery` are legacy
 compatibility interfaces for existing quote construction and event indexing; they are not used by V5 flows.
 
-For example, load an IDL without loading the package's runtime clients:
+For example, load the Spoke IDL directly:
 
 ```js
 const spokeIdl = require("@across-protocol/contracts/svm/idl/svm_spoke.json")
@@ -67,14 +67,11 @@ exports here; downstream generators should use reviewed, commit-pinned IDLs from
 with the source revision recorded and compatibility checked against the intended deployment.
 The reviewed Circle V2 snapshots in `idls/` remain internal inputs for contracts tests and scripts.
 SDK owns downstream Circle generation; consumers may also generate locally from a reviewed upstream pin.
-`MulticallHandlerCoder` is a handwritten compilation helper, not generated from the program IDL; migrating it
-requires adopting the separately ported SDK implementation, not merely generating a MulticallHandler client.
 
-### Breaking package boundary (unreleased draft)
+### Breaking package changes in v6
 
-This draft removes SVM runtime exports. **Do not merge or release it until every active consumer has validated
-replacement imports and applicable protocol behavior.** A passing contracts package test does not satisfy that gate.
-The draft remains based on the local Anchor conversion; it does not authorize deployment or route activation.
+The three JSON IDLs are the entire public SVM interface. Generate clients from these IDLs or use the SDK.
+The handwritten legacy multicall coders have no SDK replacement. V5 executes messages through Gateway command tapes.
 
 | Removed interface                                            | Replacement                                                                                     |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -111,15 +108,15 @@ An artifacts/data-only package is a separate follow-up. Moving shared Merkle uti
 lookup functions and other runtime helpers downstream requires an inventory of production, test, script and CI
 consumers, validated replacements and a coordinated breaking release. ACP-240 does not perform that migration.
 
-Before removal lands, validate replacement imports across consumer source, tests, scripts and CI using the exact
-candidate packages. Track repository inventories, adoption status and validation evidence in the internal issue
-tracker. Validate multicall compilation, sponsored burns, historical indexing, test fixtures, unsupported
-fee-estimation handling and V2 tokenless finalization where applicable. SDK generation alone does not establish V2/light-chain behavior or consumer adoption.
+[Madrid](https://github.com/across-protocol/relayer-madrid/pull/759),
+[Indexer](https://github.com/across-protocol/indexer/pull/1349) and the
+[Quote API](https://github.com/across-protocol/quote-api/pull/3118) validated the package changes with
+SDK `5.0.0-svm-clients.9`, which pins contracts `6.0.0-beta.6`. Quote API retains its direct contracts
+`5.0.26` pin for EVM deployment lookups.
 
-Publish a fresh beta through the GitHub prerelease workflow so consumers can validate the exact npm tarball.
-Set `package.json` and the matching `v<version>` tag together. Record the tarball hash, IDL/generator pins
-and matching binary archives in the release handoff. Complete the consumer checks above before merging
-the export removal or publishing a stable release.
+Publish contracts with the matching `v6.0.0` release tag before the on-chain upgrade. Record the tarball hash,
+IDL and generator pins, and matching binary archives in the release handoff. Keep Solana V5 writes disabled
+until the later `svm_spoke` upgrade and [cutover checks](programs/svm-spoke/V5_ADAPTER_SPEC.md#deployment-sequencing).
 
 Compatibility change from `6.0.0-beta.3`: the test program's root `TestIdl` and `TestAnchor` exports and
 `dist/src/svm/assets/idl/test.json`, `dist/src/svm/assets/test.js` and `dist/src/svm/assets/test.d.ts` are removed.

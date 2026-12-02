@@ -363,7 +363,7 @@ expiry to their recorded rent recipient. Previously prepared fill-parameter buff
 Sequential deposit-ID allocation, legacy fill-status transitions, and V4 delegate-seed helpers are removed from
 the execution code; their historical account fields and event enum slots remain available for decoding.
 
-Public clients expose encoder, decoder, and codec factories for all three V5 payload roots:
+Codama clients generated from the Spoke IDL expose encoder, decoder, and codec factories for all three V5 payload roots:
 
 - `SvmSpokeClient.getV5AdapterInputEncoder()` encodes the committed `input`, including the `DepositV1` or `FillV1`
   enum tag and the selected variant's fields.
@@ -377,25 +377,16 @@ matching factories. The `RelayData` type and `getRelayDataEncoder/Decoder/Codec`
 The retired `FillRelayParams` account/type and its generated codecs are removed; its account encoding is not
 the V5 JIT format. Existing instruction buffers remain closable without deserializing that retired account type.
 
-The `web3-v1` package subpath and its `helpers` module also remove these V4-only exports:
+Contracts v6 removes the SVM TypeScript subpaths, including the V4 deposit and fill delegate helpers and
+fill-parameter buffer builders. For V5 deposits and fills, use the authenticated adapter and its delegate
+rules above. For retained operations such as relay hashing or refunds, use the SDK or a consumer-owned
+implementation. Contracts tests and operator scripts use local Anchor/web3.js v1 helpers.
 
-- `getDepositSeedHash`, `getDepositPda`, `getDepositNowSeedHash`, and `getDepositNowPda`;
-- `getFillRelayDelegateSeedHash` and `getFillRelayDelegatePda`;
-- `DepositSeedData` and `DepositNowSeedData`.
-
-These helpers derived delegates for the removed instructions. Consumers must migrate to the authenticated V5
-adapter and its source/fill delegate rules above. The V4 buffer builders `loadFillRelayParams` and
-`createFillRelayParamsInstructions` are also removed. `getSolanaChainId`, `isSolanaDevnet`, relay hashing, refund and
-generic instruction-buffer helpers remain available. Generated `get_unsafe_deposit_id` instruction builders and
-codecs are removed with the endpoint.
-
-Anchor cannot discover these schemas through the adapter's `Vec<u8>` argument. The standard production/test
-IDL generation scripts include `V5AdapterInput`, `AcrossDepositJitParams`, `V5FillJit`, and their dependencies
-using their Rust `IdlBuild` derives, then regenerate Anchor types and Codama clients. The published IDL contains
-the complete schemas, so SDK-side Codama generation needs no extra schema injection or handwritten codecs.
-The intended package boundary is for contracts to publish the IDL and the SDK to generate and export production
-clients. Contracts currently also publishes generated clients; making those development-only is a separate migration.
-Use `yarn generate-svm-artifacts` for public assets and `yarn generate-svm-test-idls` for target-only test IDLs.
+Anchor cannot discover these schemas through the adapter's `Vec<u8>` argument. The production and test IDL
+scripts include `V5AdapterInput`, `AcrossDepositJitParams`, `V5FillJit`, and their dependencies using their
+Rust `IdlBuild` derives. Run `yarn generate-svm-artifacts` for production IDLs and local Anchor types, or
+`yarn generate-svm-test-idls` for test-only interfaces under `target/`. The SDK and other consumers generate
+their own clients from the published JSON. The packed-IDL test exercises Codama generation outside the checkout.
 A bare `anchor idl build` does not include these extra wire schemas; after a manual Spoke IDL build, run
 `yarn ts-node scripts/svm/buildHelpers/includeV5IdlTypes.ts`.
 
@@ -476,8 +467,9 @@ Before deploying V4 entrypoint retirement and the error-code migration:
    Use the [migration table](ERROR_CODES.md), including its historical-error guidance. Audit
    numeric maps by inspection: a stale 6xxx mapping can silently mislabel a preserved Common error, so waiting for
    an observable failure is insufficient. Complete this coordination before deployment, including non-callback paths.
-5. Publish the updated IDL and generated clients with the audited V5 release under a new package version in the
-   planned v6 major release. Any intervening prerelease publication must also use a new prerelease version.
+5. Publish contracts v6 with the three Across IDLs, then pin the stable version in the SDK and downstream
+   consumers that use those IDLs directly. Use the same release's verified production Spoke binary for
+   the later Squads upgrade. Keep V5 writes disabled through package adoption.
    The `rentRecipient` renames require consumer source updates when adopting the new clients; existing clients
    remain binary-compatible with these renames.
 6. Deploy with both pause flags still set and verify legacy deposit/fill and slow-fill selectors are absent from
@@ -491,5 +483,6 @@ After the upgrade, V4 deposits cannot be filled on Solana. Slow fills are also r
 any new unsupported V4 deposit follows the normal origin-chain expiry-refund process, not a destination fallback. HubPool chain
 enablement does not guarantee that an arbitrary V4 deposit to Solana is fillable. API/builders and relayers must
 require the supported V5 path, including for empty-message transfers.
-The standalone MulticallHandler program and its package exports remain available to existing consumers; their
-retirement and any deployed-program closure require a separate decision.
+The deployed MulticallHandler and Sponsored CCTP source periphery stay at their existing versions. Contracts v6
+publishes both legacy JSON IDLs for compatibility, including the explicit V4 Sponsored CCTP quote override.
+Closing either deployed program is a separate decision.
