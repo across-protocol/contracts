@@ -172,4 +172,4 @@ verify that consumers can use the three published Across IDLs.
 
 Consumers use the SDK or their own implementations for attestation handling, receiver account selection,
 transaction construction and historical V1 recovery. The handwritten legacy multicall coders are internal
-to this repo. See the [v6 package changes](../../README.md#breaking-package-changes-in-v6) for replacement imports.
+to this repo. See the [npm package changes](../../README.md#breaking-npm-package-changes) for replacement imports.

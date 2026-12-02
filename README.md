@@ -68,9 +68,10 @@ with the source revision recorded and compatibility checked against the intended
 The reviewed Circle V2 snapshots in `idls/` remain internal inputs for contracts tests and scripts.
 SDK owns downstream Circle generation; consumers may also generate locally from a reviewed upstream pin.
 
-### Breaking package changes in v6
+### Breaking npm package changes
 
-The three JSON IDLs are the entire public SVM interface. Generate clients from these IDLs or use the SDK.
+The npm package `@across-protocol/contracts@6.0.0` exposes the three JSON IDLs as its entire public SVM interface.
+Generate clients from these IDLs or use the SDK.
 The handwritten legacy multicall coders have no SDK replacement. V5 executes messages through Gateway command tapes.
 
 | Removed interface                                            | Replacement                                                                                     |
@@ -114,7 +115,7 @@ consumers, validated replacements and a coordinated breaking release. ACP-240 do
 SDK `5.0.0-svm-clients.9`, which pins contracts `6.0.0-beta.6`. Quote API retains its direct contracts
 `5.0.26` pin for EVM deployment lookups.
 
-Publish contracts with the matching `v6.0.0` release tag before the on-chain upgrade. Record the tarball hash,
+Use the matching GitHub release tag `v6.0.0` to publish the npm package before the Across V5 Spoke upgrade. Record the tarball hash,
 IDL and generator pins, and matching binary archives in the release handoff. Keep Solana V5 writes disabled
 until the later `svm_spoke` upgrade and [cutover checks](programs/svm-spoke/V5_ADAPTER_SPEC.md#deployment-sequencing).
 

@@ -377,7 +377,7 @@ matching factories. The `RelayData` type and `getRelayDataEncoder/Decoder/Codec`
 The retired `FillRelayParams` account/type and its generated codecs are removed; its account encoding is not
 the V5 JIT format. Existing instruction buffers remain closable without deserializing that retired account type.
 
-Contracts v6 removes the SVM TypeScript subpaths, including the V4 deposit and fill delegate helpers and
+The npm package `@across-protocol/contracts@6.0.0` removes the SVM TypeScript subpaths, including the V4 deposit and fill delegate helpers and
 fill-parameter buffer builders. For V5 deposits and fills, use the authenticated adapter and its delegate
 rules above. For retained operations such as relay hashing or refunds, use the SDK or a consumer-owned
 implementation. Contracts tests and operator scripts use local Anchor/web3.js v1 helpers.
@@ -467,7 +467,7 @@ Before deploying V4 entrypoint retirement and the error-code migration:
    Use the [migration table](ERROR_CODES.md), including its historical-error guidance. Audit
    numeric maps by inspection: a stale 6xxx mapping can silently mislabel a preserved Common error, so waiting for
    an observable failure is insufficient. Complete this coordination before deployment, including non-callback paths.
-5. Publish contracts v6 with the three Across IDLs, then pin the stable version in the SDK and downstream
+5. Publish `@across-protocol/contracts@6.0.0` to npm with the three Across IDLs, then pin the stable version in the SDK and downstream
    consumers that use those IDLs directly. Use the same release's verified production Spoke binary for
    the later Squads upgrade. Keep V5 writes disabled through package adoption.
    The `rentRecipient` renames require consumer source updates when adopting the new clients; existing clients
@@ -483,6 +483,6 @@ After the upgrade, V4 deposits cannot be filled on Solana. Slow fills are also r
 any new unsupported V4 deposit follows the normal origin-chain expiry-refund process, not a destination fallback. HubPool chain
 enablement does not guarantee that an arbitrary V4 deposit to Solana is fillable. API/builders and relayers must
 require the supported V5 path, including for empty-message transfers.
-The deployed MulticallHandler and Sponsored CCTP source periphery stay at their existing versions. Contracts v6
-publishes both legacy JSON IDLs for compatibility, including the explicit V4 Sponsored CCTP quote override.
+The deployed MulticallHandler and Sponsored CCTP source periphery stay at their existing versions. The npm package
+includes both legacy JSON IDLs for compatibility, including the explicit V4 Sponsored CCTP quote override.
 Closing either deployed program is a separate decision.

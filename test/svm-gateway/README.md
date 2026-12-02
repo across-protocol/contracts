@@ -38,7 +38,7 @@ CJS/ESM loading, TypeScript consumer resolution and retained EVM/shared interfac
 
 The fixture and its CI lane remain required after production runtime removal. SDK-owned generation must retain
 generated API assertions, golden codec vectors, account resolution and production event-security regressions in
-its own suite. The [v6 package changes](../../README.md#breaking-package-changes-in-v6) link to downstream adoption checks.
+its own suite. The [npm package changes](../../README.md#breaking-npm-package-changes) link to downstream adoption checks.
 
 ## Reproducible CU comparison
 
