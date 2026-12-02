@@ -1,4 +1,4 @@
-import { utils as anchorUtils, BN } from "@coral-xyz/anchor";
+import { utils as anchorUtils, BN } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";

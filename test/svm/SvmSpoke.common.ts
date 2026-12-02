@@ -1,5 +1,6 @@
-import * as anchor from "@coral-xyz/anchor";
-import { BN, Program } from "@coral-xyz/anchor";
+import { provider } from "./provider";
+import * as anchor from "@anchor-lang/core";
+import { BN, Program } from "@anchor-lang/core";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 import { Keypair, PublicKey, Signer } from "@solana/web3.js";
 import { assert } from "chai";
@@ -9,8 +10,11 @@ import { evmAddressToPublicKey, intToU8Array32 } from "../../src/svm/web3-v1";
 import { DepositData } from "../../src/types/svm";
 import { SvmSpoke } from "../../target/types/svm_spoke";
 
-const provider = anchor.AnchorProvider.env();
 const program = anchor.workspace.SvmSpoke as Program<SvmSpoke>;
+const [programData] = PublicKey.findProgramAddressSync(
+  [program.programId.toBuffer()],
+  new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111")
+);
 const owner = provider.wallet.publicKey;
 const chainId = new BN(420);
 const remoteDomain = new BN(0); // Ethereum
@@ -55,7 +59,12 @@ const initializeState = async (
       fillDeadlineBuffer,
     };
   }
-  const initializeAccounts = { state: state as any, signer: owner, systemProgram: anchor.web3.SystemProgram.programId };
+  const initializeAccounts = {
+    state: state as any,
+    signer: owner,
+    programData,
+    systemProgram: anchor.web3.SystemProgram.programId,
+  };
   await program.methods
     .initialize(
       actualSeed,
@@ -110,6 +119,7 @@ export const common = {
   provider,
   connection: provider.connection,
   program,
+  programData,
   owner,
   chainId,
   remoteDomain,

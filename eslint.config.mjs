@@ -73,6 +73,11 @@ export default defineConfig(
     },
   },
   {
+    files: ["test/fixtures/svm-idl-consumer.cjs"],
+    // The package test installs the tarball and compiles its clients in a temporary consumer directory.
+    rules: { "n/no-missing-require": "off" },
+  },
+  {
     files: ["test/**/*.ts"],
     rules: {
       "@typescript-eslint/no-unused-expressions": "off", // Chai assertions are "unused expressions"

@@ -24,7 +24,6 @@ env:
     target/idl
     target/types
     src/svm/assets
-    src/svm/clients
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -120,7 +119,6 @@ jobs:
       - name: Setup Anchor & Solana
         uses: ./.github/actions/setup-solana-anchor
         with:
-          verify_version: 0.4.3
           node_version: ${{ env.NODE_VERSION }}
 
       - name: Create verified production build
@@ -143,7 +141,6 @@ jobs:
       - name: Setup Anchor & Solana
         uses: ./.github/actions/setup-solana-anchor
         with:
-          verify_version: 0.4.3
           node_version: ${{ env.NODE_VERSION }}
 
       - name: Create verified test build
