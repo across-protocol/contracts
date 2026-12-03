@@ -8,16 +8,11 @@
 # while still providing ABIs and bytecode for downstream consumers (e.g. typechain, tests).
 #
 # The files are named by contract alone, so that a consumer can ask for a contract without knowing which source
-# file declares it or how Foundry lays out its output. Only contracts declared under contracts/ are published, and
-# the few of a dependency that EXTRA_SOURCES names.
+# file declares it or how Foundry lays out its output. Only contracts declared under contracts/ are published.
 set -e
 
 OUT_DIR="out"
 SRC_DIR="contracts"
-# Contracts of a dependency that are published as well, each named by the source file that declares it, so that
-# which version of the dependency it comes from is stated here and not left to Foundry's layout.
-#   ERC1967Proxy: the proxy that script/utils/DeploymentUtils.sol deploys each SpokePool behind.
-EXTRA_SOURCES="node_modules/@openzeppelin/contracts-v4/proxy/ERC1967/ERC1967Proxy.sol"
 ARTIFACT_DIR="evm"
 ABI_DIR="$ARTIFACT_DIR/abi"
 BIN_DIR="$ARTIFACT_DIR/bin"
@@ -40,7 +35,6 @@ exported=0
 deployable=0
 skipped=0
 filtered=0
-extra_found=""
 
 # Foundry nests an artifact (out/<dir>/X.sol/) when two source files share a file name, so walk the whole tree.
 for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
@@ -51,9 +45,8 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
     continue
   fi
 
-  # Publish only what this package declares, and the few contracts named in EXTRA_SOURCES. Tests, scripts and
-  # dependencies (OpenZeppelin, forge-std) are otherwise left out: a dependency's contracts are for that dependency
-  # to publish, and two versions of one can share a name.
+  # Publish only what this package declares. Tests, scripts and dependencies (OpenZeppelin, forge-std) are left
+  # out: a dependency's contracts are for that dependency to publish, and two versions of one can share a name.
   source=$(jq -r '(.metadata.settings.compilationTarget // {}) | keys[0] // empty' "$json_file")
   if [ -z "$source" ]; then
     echo "Error: $json_file does not say which source file it was compiled from." >&2
@@ -61,12 +54,7 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
   fi
   case "$source" in
     "$SRC_DIR"/*) ;;
-    *)
-      case " $EXTRA_SOURCES " in
-        *" $source "*) extra_found="$extra_found $source" ;;
-        *) filtered=$(( filtered + 1 )); continue ;;
-      esac
-      ;;
+    *) filtered=$(( filtered + 1 )); continue ;;
   esac
 
   bytecode=$(jq -r '.bytecode.object // empty' "$json_file" 2>/dev/null) || true
@@ -108,16 +96,5 @@ if [ "$exported" -eq 0 ]; then
   echo "Error: no EVM artifacts were exported. Check that $OUT_DIR contains valid Foundry artifacts." >&2
   exit 1
 fi
-
-# A source named above that was not compiled would otherwise go missing from the package without a word.
-for source in $EXTRA_SOURCES; do
-  case " $extra_found " in
-    *" $source "*) ;;
-    *)
-      echo "Error: $source is named in EXTRA_SOURCES, but $OUT_DIR has no artifact compiled from it." >&2
-      exit 1
-      ;;
-  esac
-done
 
 echo "Exported $exported ABIs and $deployable bytecode files to $ARTIFACT_DIR, skipped $skipped, filtered $filtered"

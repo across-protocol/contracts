@@ -106,9 +106,9 @@ contracts that can be deployed: an interface or an abstract contract has an ABI 
 previously published together at `dist/evm/artifacts/<SourceFile>.sol/<Contract>.json`, following Foundry's
 layout; that path is no longer published.
 
-Only contracts declared under `contracts/` are published, with one exception: `ERC1967Proxy`, the OpenZeppelin v4
-proxy that each SpokePool is deployed behind. Any other contract of a dependency, such as OpenZeppelin's `ERC20`, is
-not published: take it from the dependency itself.
+Only contracts declared under `contracts/` are published. A dependency's contracts, such as OpenZeppelin's `ERC20`,
+are not: take those from the dependency itself. The `ERC1967Proxy` published here is this package's own, declared in
+`contracts/test/SpokePoolProxy.sol`: it is OpenZeppelin's v4 proxy, for tests that deploy a SpokePool behind one.
 
 Filesystem access to published EVM artifacts remains supported. Consumers can resolve
 `@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly.
