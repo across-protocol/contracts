@@ -267,9 +267,10 @@ jobs:
       # Cross-chain operational scripts import Foundry ABIs (for example HubPool).
       - name: Typecheck SVM scripts
         run: yarn typecheck-svm-scripts
+  # The tests compile under the local-test profile, into out-local, and read nothing from the default profile's
+  # build. So this job does not wait for that build: the two compile at the same time.
   test-evm:
     name: EVM Tests
-    needs: upload-evm-artifacts
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -292,9 +293,5 @@ jobs:
         run: forge install
       - name: Inspect storage layouts
         run: ./scripts/checkStorageLayout.sh
-      - name: Download EVM artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: evm-artifacts-${{ runner.os }}-node-${{ env.NODE_VERSION }}
       - name: Test evm-foundry
         run: yarn test-evm-foundry
