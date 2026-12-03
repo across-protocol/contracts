@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "allowJs": true },
+  "compilerOptions": { "allowJs": true, "types": ["node", "mocha"] },
   "include": ["index.ts", "./src", "./utils", "./scripts", "./script", "./test"],
   "exclude": ["dist", "node_modules", "lib", "target"]
 }

@@ -133,7 +133,7 @@ describe("svm_spoke V5 source deposit", () => {
 
   const execute = async (
     input: Buffer,
-    jitData = Buffer.alloc(0),
+    jitData: Buffer = Buffer.alloc(0),
     approval = 1_000_000n,
     failAfter = false,
     delegate = depositDelegate,
