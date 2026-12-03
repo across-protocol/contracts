@@ -13,8 +13,9 @@ set -e
 
 OUT_DIR="out"
 SRC_DIR="contracts"
-ABI_DIR="evm/abi"
-BIN_DIR="evm/bin"
+ARTIFACT_DIR="evm"
+ABI_DIR="$ARTIFACT_DIR/abi"
+BIN_DIR="$ARTIFACT_DIR/bin"
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required but not installed." >&2
@@ -31,6 +32,7 @@ rm -rf "$ABI_DIR" "$BIN_DIR"
 mkdir -p "$ABI_DIR" "$BIN_DIR"
 
 exported=0
+deployable=0
 skipped=0
 filtered=0
 
@@ -85,6 +87,7 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
   printf '%s' "$abi" > "$abi_file"
   if [ -n "$bytecode" ]; then
     printf '%s' "$bytecode" > "$bin_file"
+    deployable=$(( deployable + 1 ))
   fi
   exported=$(( exported + 1 ))
 done
@@ -94,4 +97,4 @@ if [ "$exported" -eq 0 ]; then
   exit 1
 fi
 
-echo "Exported $exported EVM ABIs to $ABI_DIR, skipped $skipped, filtered $filtered"
+echo "Exported $exported ABIs and $deployable bytecode files to $ARTIFACT_DIR, skipped $skipped, filtered $filtered"
