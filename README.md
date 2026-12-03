@@ -23,9 +23,9 @@ The latest contract deployments can be found in `/broadcast/deployed-addresses.j
 
 ## Requirements
 
-This repository assumes you have [Node](https://nodejs.org/en/download/package-manager) installed, using the CI version 22.23.4 or a later patched Node 22 release. Depending on what you want to do with the repo you might also need [foundry](https://book.getfoundry.sh/getting-started/installation) and [anchor](https://www.anchor-lang.com/docs/installation) to also be installed. If you have build issues please ensure these are both installed first.
+This repository assumes you have [Node](https://nodejs.org/en/download/package-manager) installed, using the CI version 24.23.0 or a later patched Node 24 release. Depending on what you want to do with the repo you might also need [foundry](https://book.getfoundry.sh/getting-started/installation) and [anchor](https://www.anchor-lang.com/docs/installation) to also be installed. If you have build issues please ensure these are both installed first.
 
-Use Node 22 for SVM development. `Anchor.toml` pins Anchor 1.1.2 and Agave 4.1.2;
+Use Node 24 for SVM development. `Anchor.toml` pins Anchor 1.1.2 and Agave 4.1.2;
 install these versions instead of selecting a moving `latest` toolchain.
 Internal Anchor client types use `@anchor-lang/core` 1.1.2. These types are not npm exports; downstream
 clients generate their own types from the published JSON or use the SDK.
