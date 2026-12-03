@@ -5,7 +5,7 @@ import { ERC1967Proxy as OpenZeppelinProxy } from "@openzeppelin/contracts-v4/pr
 
 /**
  * @notice The proxy that tests deploy a SpokePool behind: OpenZeppelin's, as script/utils/DeploymentUtils.sol deploys
- * it, declared here so that this package publishes it among its own contracts.
+ * it, declared here so that this package publishes it among its own test contracts.
  * @dev The file is not named for the contract, so that it does not displace OpenZeppelin's artifact in Foundry's
  * output.
  */

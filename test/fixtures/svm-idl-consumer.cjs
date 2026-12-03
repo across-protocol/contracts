@@ -241,11 +241,17 @@ async function main() {
   // Only this package's own contracts are published, not those of its dependencies: OpenZeppelin v4 and v5 each
   // declare an Ownable, and they differ.
   assert.throws(() => require.resolve("@across-protocol/contracts/evm/abi/Ownable.json"));
-  // This ERC1967Proxy is the package's own, declared in contracts/test, for tests that deploy a SpokePool. It
-  // inherits OpenZeppelin v4's, the one DeploymentUtils.sol deploys: v5's has no AdminChanged event.
-  const proxyAbi = require("@across-protocol/contracts/evm/abi/ERC1967Proxy.json");
+  // Contracts declared under contracts/test are published apart from the rest, and only there.
+  assert(Array.isArray(require("@across-protocol/contracts/evm/test/abi/MockSpokePool.json")));
+  assert.throws(() => require.resolve("@across-protocol/contracts/evm/abi/MockSpokePool.json"));
+  assert.throws(() => require.resolve("@across-protocol/contracts/evm/bin/MockSpokePool.bin"));
+  // Among them is the ERC1967Proxy that tests deploy a SpokePool behind. It inherits OpenZeppelin v4's, the one
+  // DeploymentUtils.sol deploys: v5's has no AdminChanged event.
+  const proxyAbi = require("@across-protocol/contracts/evm/test/abi/ERC1967Proxy.json");
   assert(proxyAbi.some((entry) => entry.type === "event" && entry.name === "AdminChanged"));
-  assert.match(readFileSync(require.resolve("@across-protocol/contracts/evm/bin/ERC1967Proxy.bin"), "utf8"), /^0x/);
+  const proxyBin = require.resolve("@across-protocol/contracts/evm/test/bin/ERC1967Proxy.bin");
+  assert.match(readFileSync(proxyBin, "utf8"), /^0x(?:[0-9a-f]{2})+$/);
+  assert.throws(() => require.resolve("@across-protocol/contracts/evm/bin/ERC1967Proxy.bin"));
   // The artifacts used to follow Foundry's layout, under dist. That path is gone.
   assert.throws(() => require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool.json"));
   assert(

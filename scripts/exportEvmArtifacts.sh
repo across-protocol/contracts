@@ -4,6 +4,12 @@
 #   evm/abi/<Contract>.json   The ABI.
 #   evm/bin/<Contract>.bin    The creation bytecode, as 0x-prefixed hex. Only for contracts that can be deployed.
 #
+# Contracts declared under contracts/test/ are for tests alone, and are kept apart from the rest, so that none is
+# taken for a contract that is deployed in production:
+#
+#   evm/test/abi/<Contract>.json
+#   evm/test/bin/<Contract>.bin
+#
 # This avoids shipping the full out/ directory (~1 GB of ASTs, storage layouts, etc.)
 # while still providing ABIs and bytecode for downstream consumers (e.g. typechain, tests).
 #
@@ -13,9 +19,9 @@ set -e
 
 OUT_DIR="out"
 SRC_DIR="contracts"
+TEST_SRC_DIR="$SRC_DIR/test"
 ARTIFACT_DIR="evm"
-ABI_DIR="$ARTIFACT_DIR/abi"
-BIN_DIR="$ARTIFACT_DIR/bin"
+TEST_ARTIFACT_DIR="$ARTIFACT_DIR/test"
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "Error: jq is required but not installed." >&2
@@ -28,11 +34,12 @@ if [ ! -d "$OUT_DIR" ]; then
 fi
 
 # The files are checked against one another below, so none may be left from an earlier run.
-rm -rf "$ABI_DIR" "$BIN_DIR"
-mkdir -p "$ABI_DIR" "$BIN_DIR"
+rm -rf "$ARTIFACT_DIR/abi" "$ARTIFACT_DIR/bin" "$TEST_ARTIFACT_DIR"
+mkdir -p "$ARTIFACT_DIR/abi" "$ARTIFACT_DIR/bin" "$TEST_ARTIFACT_DIR/abi" "$TEST_ARTIFACT_DIR/bin"
 
 exported=0
 deployable=0
+for_tests=0
 skipped=0
 filtered=0
 
@@ -71,8 +78,17 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
   # The name comes from the artifact and not its file name, which Foundry suffixes with the compiler's version
   # (X.0.8.30.json) when a source file is compiled by more than one.
   contract=$(jq -r '.metadata.settings.compilationTarget[]' "$json_file")
-  abi_file="$ABI_DIR/$contract.json"
-  bin_file="$BIN_DIR/$contract.bin"
+  case "$source" in
+    "$TEST_SRC_DIR"/*) dir="$TEST_ARTIFACT_DIR"; other_dir="$ARTIFACT_DIR" ;;
+    *) dir="$ARTIFACT_DIR"; other_dir="$TEST_ARTIFACT_DIR" ;;
+  esac
+  abi_file="$dir/abi/$contract.json"
+  bin_file="$dir/bin/$contract.bin"
+  # A name is published once, so that a consumer who looks in both places finds one contract.
+  if [ -f "$other_dir/abi/$contract.json" ]; then
+    echo "Error: $contract names both a test contract and one that is not (one is declared in $source)." >&2
+    exit 1
+  fi
   # An interface or an abstract contract has no bytecode ("0x"), and gets no file for it.
   if [ "$bytecode" = "0x" ]; then
     bytecode=""
@@ -90,6 +106,9 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
     deployable=$(( deployable + 1 ))
   fi
   exported=$(( exported + 1 ))
+  if [ "$dir" = "$TEST_ARTIFACT_DIR" ]; then
+    for_tests=$(( for_tests + 1 ))
+  fi
 done
 
 if [ "$exported" -eq 0 ]; then
@@ -97,4 +116,4 @@ if [ "$exported" -eq 0 ]; then
   exit 1
 fi
 
-echo "Exported $exported ABIs and $deployable bytecode files to $ARTIFACT_DIR, skipped $skipped, filtered $filtered"
+echo "Exported $exported ABIs and $deployable bytecode files to $ARTIFACT_DIR ($for_tests of the ABIs to $TEST_ARTIFACT_DIR), skipped $skipped, filtered $filtered"
