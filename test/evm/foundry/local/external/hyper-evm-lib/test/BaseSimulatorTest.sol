@@ -31,14 +31,30 @@ abstract contract BaseSimulatorTest is Test {
 
     address user = makeAddr("user");
 
+    // How far behind the latest block to fork Hyperliquid. Blocks come about a second apart.
+    uint256 internal constant FORK_BLOCKS_BEHIND = 10;
+
     function setUp() public virtual {
-        string memory hyperliquidRpc = "https://rpc.hyperliquid.xyz/evm";
-        vm.createSelectFork(hyperliquidRpc);
+        _forkHyperliquid();
 
         hyperCore = CoreSimulatorLib.init();
 
         hyperCore.forceAccountActivation(user);
         hyperCore.forceSpot(user, USDC_TOKEN, 1000e8);
         hyperCore.forcePerpBalance(user, 1000e6);
+    }
+
+    /**
+     * @notice Forks Hyperliquid a few blocks behind its latest block.
+     * @dev The public RPC is served by more than one node. A fork at the latest block asks for the latest block
+     * number and then for that block, and a node that has not reached it yet answers "invalid block height". A
+     * block that is a few behind is one that every node has.
+     */
+    function _forkHyperliquid() private {
+        string memory hyperliquidRpc = "https://rpc.hyperliquid.xyz/evm";
+        // The result is the block number as the bytes of its hex digits: 0x3276a83 comes back as 03276a83.
+        bytes memory latest = vm.rpc(hyperliquidRpc, "eth_blockNumber", "[]");
+        uint256 latestBlock = uint256(bytes32(latest)) >> (8 * (32 - latest.length));
+        vm.createSelectFork(hyperliquidRpc, latestBlock - FORK_BLOCKS_BEHIND);
     }
 }
