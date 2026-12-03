@@ -190,6 +190,8 @@ describe("Production IDL package", function () {
       "dist/utils/MerkleTree.js",
       "evm/abi/HubPool.json",
       "evm/bin/HubPool.bin",
+      "evm/abi/ERC1967Proxy.json",
+      "evm/bin/ERC1967Proxy.bin",
       "contracts/hub-pool/HubPool.sol",
     ])
       assert(paths.includes(file), `Missing existing package path: ${file}`);
