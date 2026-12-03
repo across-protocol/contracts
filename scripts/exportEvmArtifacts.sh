@@ -66,7 +66,9 @@ for json_file in $(find "$OUT_DIR" -path '*.sol/*.json' | sort); do
 
   # Two source files can declare the same interface, which is fine, but two different contracts of one name
   # could not both be published.
-  contract=$(basename "$json_file" .json)
+  # The name comes from the artifact and not its file name, which Foundry suffixes with the compiler's version
+  # (X.0.8.30.json) when a source file is compiled by more than one.
+  contract=$(jq -r '.metadata.settings.compilationTarget[]' "$json_file")
   abi_file="$ABI_DIR/$contract.json"
   bin_file="$BIN_DIR/$contract.bin"
   # An interface or an abstract contract has no bytecode ("0x"), and gets no file for it.
