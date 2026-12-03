@@ -52,9 +52,7 @@ abstract contract BaseSimulatorTest is Test {
      */
     function _forkHyperliquid() private {
         string memory hyperliquidRpc = "https://rpc.hyperliquid.xyz/evm";
-        // The result is the block number as the bytes of its hex digits: 0x3276a83 comes back as 03276a83.
-        bytes memory latest = vm.rpc(hyperliquidRpc, "eth_blockNumber", "[]");
-        uint256 latestBlock = uint256(bytes32(latest)) >> (8 * (32 - latest.length));
+        uint256 latestBlock = vm.parseUint(vm.toString(vm.rpc(hyperliquidRpc, "eth_blockNumber", "[]")));
         vm.createSelectFork(hyperliquidRpc, latestBlock - FORK_BLOCKS_BEHIND);
     }
 }
