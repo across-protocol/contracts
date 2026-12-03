@@ -6,7 +6,7 @@ import { HubPoolTestBase } from "../utils/HubPoolTestBase.sol";
 import { MerkleTreeUtils } from "../utils/MerkleTreeUtils.sol";
 import { HubPoolInterface } from "../../../../contracts/interfaces/HubPoolInterface.sol";
 import { MintableERC20 } from "../../../../contracts/test/MockERC20.sol";
-import { Mock_Adapter } from "../../../../contracts/chain-adapters/Mock_Adapter.sol";
+import { Mock_Adapter } from "../../../../contracts/test/Mock_Adapter.sol";
 
 /**
  * @title HubPool_ProtocolFeesTest
