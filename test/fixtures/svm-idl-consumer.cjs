@@ -18,7 +18,15 @@ async function main() {
   writeFileSync(
     "tsconfig.json",
     JSON.stringify({
-      compilerOptions: { target: "es2021", module: "commonjs", strict: true, skipLibCheck: true, outDir: "compiled" },
+      compilerOptions: {
+        target: "es2021",
+        module: "commonjs",
+        strict: true,
+        skipLibCheck: true,
+        // Each client compiles to compiled/<program>. TypeScript 6 wants this stated.
+        rootDir: "generated",
+        outDir: "compiled",
+      },
       include: ["generated/**/*.ts"],
     })
   );
@@ -284,6 +292,8 @@ import circle from "@across-protocol/contracts/dist/src/svm/assets/idl/message_t
       process.execPath,
       [
         require.resolve("typescript/bin/tsc"),
+        // The files are named here, so the tsconfig.json written above for the clients does not apply.
+        "--ignoreConfig",
         "--noEmit",
         "--strict",
         "--skipLibCheck",
