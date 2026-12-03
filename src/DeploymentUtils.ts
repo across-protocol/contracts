@@ -57,13 +57,17 @@ export function getDeployedBlockNumber(contractName: string, networkId: number):
 
 /**
  * Returns the chainId and contract name for a given contract address.
+ * EVM hex addresses are matched case-insensitively; other address formats must match exactly.
  */
 export function getContractInfoFromAddress(contractAddress: string): { chainId: number; contractName: string } {
   const returnValue: { chainId: number; contractName: string }[] = [];
+  const normalizeAddress = (address: string) => (/^0x[0-9a-f]{40}$/i.test(address) ? address.toLowerCase() : address);
+  const normalizedAddress = normalizeAddress(contractAddress);
 
   Object.keys(DEPLOYMENTS).forEach((_chainId) =>
     Object.keys(DEPLOYMENTS[_chainId]?.contracts).forEach((_contractName) => {
-      if (DEPLOYMENTS[_chainId]?.contracts[_contractName]?.address === contractAddress)
+      const address = DEPLOYMENTS[_chainId]?.contracts[_contractName]?.address;
+      if (address !== undefined && normalizeAddress(address) === normalizedAddress)
         returnValue.push({ chainId: Number(_chainId), contractName: _contractName });
     })
   );
