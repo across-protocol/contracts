@@ -177,7 +177,9 @@ describe("Production IDL package", function () {
     ]);
     for (const file of paths)
       assert(
-        publicFiles.has(file) || /^contracts\/.+\.sol$/.test(file) || /^dist\/evm\/artifacts\/.+\.json$/.test(file),
+        publicFiles.has(file) ||
+          /^contracts\/.+\.sol$/.test(file) ||
+          /^evm\/(?:abi\/[^/]+\.json|bin\/[^/]+\.bin)$/.test(file),
         `Unexpected published file: ${file}`
       );
     for (const file of publicFiles) assert(paths.includes(file), `Missing public file: ${file}`);
@@ -186,7 +188,8 @@ describe("Production IDL package", function () {
       "dist/index.js",
       "dist/index.d.ts",
       "dist/utils/MerkleTree.js",
-      "dist/evm/artifacts/HubPool.sol/HubPool.json",
+      "evm/abi/HubPool.json",
+      "evm/bin/HubPool.bin",
       "contracts/hub-pool/HubPool.sol",
     ])
       assert(paths.includes(file), `Missing existing package path: ${file}`);
