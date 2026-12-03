@@ -197,7 +197,7 @@ jobs:
         env:
           IS_TEST: true
         run: yarn build-svm-solana-verify
-      # Docker may create deploy/ as root.
+      # Docker may create deploy/ as root, and the tests below run as the runner's user.
       - name: Restore verified artifact ownership
         if: needs.svm-changes.outputs.svm == 'true'
         run: sudo chown -R "$(id -u):$(id -g)" target/deploy
@@ -214,33 +214,29 @@ jobs:
     needs:
       - upload-svm-artifacts
       - svm-changes
+    # Nothing here has to run when the SVM paths are unchanged, so the whole job is skipped.
+    if: needs.svm-changes.outputs.svm == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        if: needs.svm-changes.outputs.svm == 'true'
         uses: actions/checkout@v3
       - name: "Use Node ${{ env.NODE_VERSION }}"
-        if: needs.svm-changes.outputs.svm == 'true'
         uses: actions/setup-node@v3
         with:
           node-version: "${{ env.NODE_VERSION }}"
           cache: yarn
       - name: Install packages
-        if: needs.svm-changes.outputs.svm == 'true'
         run: yarn install --frozen-lockfile --ignore-optional
       - name: Setup Anchor & Solana
-        if: needs.svm-changes.outputs.svm == 'true'
         uses: ./.github/actions/setup-solana-anchor
         with:
           node_version: ${{ env.NODE_VERSION }}
       # As in the job above, the generated IDLs and types are in place before the Docker build writes to target/.
       - name: Download SVM artifacts
-        if: needs.svm-changes.outputs.svm == 'true'
         uses: actions/download-artifact@v4
         with:
           name: svm-artifacts-${{ runner.os }}-node-${{ env.NODE_VERSION }}
       - name: Test verified production binary in a fresh ledger
-        if: needs.svm-changes.outputs.svm == 'true'
         run: yarn test-svm-production
   build-ts:
     name: Build TypeScript
