@@ -35,15 +35,12 @@ jobs:
         id: release
         uses: manovotny/github-releases-for-automated-package-publishing-action@v2.0.1
 
-      # Enable npm trusted publishing (OIDC) for releases
+      # Enable npm trusted publishing (OIDC) for releases. It needs npm 11.5.1 or later, which this Node ships.
       - uses: actions/setup-node@v4
         with:
           node-version: "${{ env.NODE_VERSION }}"
           registry-url: "https://registry.npmjs.org"
           cache: "yarn"
-
-      - name: Update npm
-        run: npm install -g npm@11
 
       - name: Install packages
         run: yarn install --frozen-lockfile
