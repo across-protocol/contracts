@@ -55,6 +55,7 @@ target
 test-ledger
 src/svm/assets 
 /svm/idl/
+/evm/
 src/svm/clients/*
 
 # SP1Helios deploy artifacts

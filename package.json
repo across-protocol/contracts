@@ -1,6 +1,6 @@
 {
   "name": "@across-protocol/contracts",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "author": "UMA Team",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -25,7 +25,8 @@
     "/dist/utils/network.js",
     "/dist/utils/network.d.ts",
     "/dist/broadcast/deployed-addresses.json",
-    "/dist/evm/artifacts/**/*.json",
+    "/evm/abi/*.json",
+    "/evm/bin/*.bin",
     "/svm/idl/svm_spoke.json",
     "/svm/idl/multicall_handler.json",
     "/svm/idl/sponsored_cctp_src_periphery.json"
@@ -46,7 +47,7 @@
     "format-contracts": "prettier --write \"contracts/**/*.sol\" \"script/**/*.sol\"",
     "check-format-contracts": "prettier --check \"contracts/**/*.sol\" \"script/**/*.sol\"",
     "lint-fix": "yarn eslint --fix . && yarn prettier --write \"**/*.{js,ts}\" ./programs/**/*.rs \"./contracts/**/*.sol\" && cargo +nightly fmt  --all && cargo clippy",
-    "clean": "rm -rf node_modules dist cache-foundry out zkout svm/idl",
+    "clean": "rm -rf node_modules dist cache-foundry out zkout svm/idl evm",
     "generate-svm-artifacts": "bash ./scripts/svm/buildHelpers/buildIdl.sh && ts-node ./scripts/svm/buildHelpers/generateSvmAssets.ts",
     "generate-svm-test-idls": "bash ./scripts/svm/buildHelpers/buildTestIdls.sh",
     "build-svm": "bash ./scripts/svm/buildHelpers/buildSvmLocalToolchain.sh",
@@ -193,8 +194,8 @@
     "./dist": "./dist/index.js",
     "./dist/utils": "./dist/utils/index.js",
     "./contracts/*.sol": "./contracts/*.sol",
-    "./dist/evm/artifacts/*.json": "./dist/evm/artifacts/*.json",
-    "./dist/evm/artifacts/*": "./dist/evm/artifacts/*.json",
+    "./evm/abi/*.json": "./evm/abi/*.json",
+    "./evm/bin/*.bin": "./evm/bin/*.bin",
     "./dist/broadcast/deployed-addresses.json": "./dist/broadcast/deployed-addresses.json",
     "./dist/broadcast/deployed-addresses": "./dist/broadcast/deployed-addresses.json",
     "./dist/index": "./dist/index.js",
