@@ -230,6 +230,8 @@ async function main() {
   // An interface has an ABI and nothing to deploy.
   assert(Array.isArray(require("@across-protocol/contracts/evm/abi/HubPoolInterface.json")));
   assert.throws(() => require.resolve("@across-protocol/contracts/evm/bin/HubPoolInterface.bin"));
+  // Only this package's own contracts are published, not those of its dependencies.
+  assert.throws(() => require.resolve("@across-protocol/contracts/evm/abi/Vm.json"));
   // The artifacts used to follow Foundry's layout, under dist. That path is gone.
   assert.throws(() => require.resolve("@across-protocol/contracts/dist/evm/artifacts/HubPool.sol/HubPool.json"));
   assert(

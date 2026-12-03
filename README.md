@@ -106,6 +106,9 @@ contracts that can be deployed: an interface or an abstract contract has an ABI 
 previously published together at `dist/evm/artifacts/<SourceFile>.sol/<Contract>.json`, following Foundry's
 layout; that path is no longer published.
 
+Only contracts declared under `contracts/` are published. A dependency's contracts, such as OpenZeppelin's `ERC20`
+or `ERC1967Proxy`, are not: take those from the dependency itself.
+
 Filesystem access to published EVM artifacts remains supported. Consumers can resolve
 `@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly.
 The parent build retired the deep paths `dist/utils/utils` and `dist/src/consts` in [#1601](https://github.com/across-protocol/contracts/pull/1601).
