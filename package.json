@@ -1,6 +1,6 @@
 {
   "name": "@across-protocol/contracts",
-  "version": "6.1.0",
+  "version": "6.1.1",
   "author": "UMA Team",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -27,6 +27,8 @@
     "/dist/broadcast/deployed-addresses.json",
     "/evm/abi/*.json",
     "/evm/bin/*.bin",
+    "/evm/test/abi/*.json",
+    "/evm/test/bin/*.bin",
     "/svm/idl/svm_spoke.json",
     "/svm/idl/multicall_handler.json",
     "/svm/idl/sponsored_cctp_src_periphery.json"
@@ -196,6 +198,8 @@
     "./contracts/*.sol": "./contracts/*.sol",
     "./evm/abi/*.json": "./evm/abi/*.json",
     "./evm/bin/*.bin": "./evm/bin/*.bin",
+    "./evm/test/abi/*.json": "./evm/test/abi/*.json",
+    "./evm/test/bin/*.bin": "./evm/test/bin/*.bin",
     "./dist/broadcast/deployed-addresses.json": "./dist/broadcast/deployed-addresses.json",
     "./dist/broadcast/deployed-addresses": "./dist/broadcast/deployed-addresses.json",
     "./dist/index": "./dist/index.js",

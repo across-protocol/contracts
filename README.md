@@ -96,7 +96,7 @@ This cleanup is SVM-only. The following EVM/shared APIs remain supported and pub
   `dist/utils/{index,MerkleTree,constants,network}`, including extensionless, `.js` and `.d.ts` variants.
   The `dist` and `dist/utils` barrel aliases also remain; neither is a catch-all export.
 - Solidity sources at `contracts/**/*.sol`, ABIs at `evm/abi/<Contract>.json`, creation bytecode at
-  `evm/bin/<Contract>.bin`, deployment data at `dist/broadcast/deployed-addresses.json`, and `package.json`.
+  `evm/bin/<Contract>.bin` (and the same under `evm/test/` for test contracts), deployment data at `dist/broadcast/deployed-addresses.json`, and `package.json`.
 
 The deployment JSON path retains an extensionless CommonJS alias. The EVM ABI, EVM bytecode and SVM IDL paths
 require their explicit extension.
@@ -106,8 +106,14 @@ contracts that can be deployed: an interface or an abstract contract has an ABI 
 previously published together at `dist/evm/artifacts/<SourceFile>.sol/<Contract>.json`, following Foundry's
 layout; that path is no longer published.
 
-Only contracts declared under `contracts/` are published. A dependency's contracts, such as OpenZeppelin's `ERC20`
-or `ERC1967Proxy`, are not: take those from the dependency itself.
+Only contracts declared under `contracts/` are published. A dependency's contracts, such as OpenZeppelin's `ERC20`,
+are not: take those from the dependency itself.
+
+Contracts declared under `contracts/test/` are for tests alone, and are published apart from the rest, at
+`evm/test/abi/<Contract>.json` and `evm/test/bin/<Contract>.bin`: mocks such as `MockSpokePool`, and the
+`ERC1967Proxy` that tests deploy a SpokePool behind. That proxy inherits OpenZeppelin's v4 proxy and behaves as it
+does, but its bytecode is not that of a proxy deployed by `DeploymentUtils.sol`. Nothing under `evm/test/` is
+deployed in production. A contract's name is published in one of the two places and never both.
 
 Filesystem access to published EVM artifacts remains supported. Consumers can resolve
 `@across-protocol/contracts/package.json` to locate the package root and read its artifact files directly.
