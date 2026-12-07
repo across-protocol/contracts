@@ -5,6 +5,7 @@ import { Script } from "forge-std/Script.sol";
 import { Test } from "forge-std/Test.sol";
 import { console } from "forge-std/console.sol";
 import { MulticallHandler } from "../../contracts/handlers/MulticallHandler.sol";
+import { TempoMulticallHandler } from "../../contracts/handlers/TempoMulticallHandler.sol";
 import { Constants } from "../utils/Constants.sol";
 
 // How to run:
@@ -25,7 +26,10 @@ contract DeployMulticallHandler is Script, Test, Constants {
         vm.startBroadcast(deployerPrivateKey);
 
         bytes32 salt = bytes32(uint256(0x12345678));
-        MulticallHandler multicallHandler = new MulticallHandler{ salt: salt }();
+        // Tempo gets the variant that blocks the TIP-403 registry as a call target (see TempoMulticallHandler).
+        MulticallHandler multicallHandler = chainId == getChainId("TEMPO")
+            ? new TempoMulticallHandler{ salt: salt }()
+            : new MulticallHandler{ salt: salt }();
 
         // Log the deployed addresses
         console.log("Chain ID:", chainId);
