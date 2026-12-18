@@ -45,11 +45,12 @@ contract Arbitrum_RescueAdapter is AdapterInterface {
     /**
      * @notice Constructs new Adapter.
      * @param _l1ArbitrumInbox Inbox helper contract to send messages to Arbitrum.
+     * @param _l2RefundL2Address L2 address that receives the rescued ETH and any excess fee refunds.
      */
-    constructor(ArbitrumL1InboxLike _l1ArbitrumInbox) {
+    constructor(ArbitrumL1InboxLike _l1ArbitrumInbox, address _l2RefundL2Address) {
         l1Inbox = _l1ArbitrumInbox;
 
-        l2RefundL2Address = msg.sender;
+        l2RefundL2Address = _l2RefundL2Address;
     }
 
     /**
