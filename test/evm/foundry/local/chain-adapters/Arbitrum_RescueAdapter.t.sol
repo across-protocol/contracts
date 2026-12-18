@@ -65,9 +65,9 @@ contract Arbitrum_RescueAdapterTest is HubPoolTestBase {
     }
 
     function test_relayMessage_RevertsWithoutEthForL1CallValue() public {
-        vm.deal(address(fixture.hubPool), adapter.getL1CallValue() - 1);
+        vm.deal(address(adapter), adapter.getL1CallValue() - 1);
 
-        vm.expectRevert();
-        fixture.hubPool.relaySpokePoolAdminFunction(RESCUE_CHAIN_ID, abi.encode(1 ether));
+        vm.expectRevert("Insufficient ETH balance");
+        adapter.relayMessage(address(0), abi.encode(1 ether));
     }
 }
