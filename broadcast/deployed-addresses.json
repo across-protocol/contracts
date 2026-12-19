@@ -218,9 +218,9 @@
           "transaction_hash": "0xc8dedae6c3c67668177d15f60c2c9f2779186f92b1128a2aca85ac43f6d83800"
         },
         "DonationBox_CCTP_USDC": {
-          "address": "0x109Db572e719Fa363dC53Fbaf3617422159060c9",
-          "block_number": 25050835,
-          "transaction_hash": "0x0da10665bd5c3250388d5e07ae01004275fda9033d8eccfb94932623df6f667c"
+          "address": "0x2807434468281c0Ee3f751246cfEb2D29598243C",
+          "block_number": 25174138,
+          "transaction_hash": "0x05b822d3ad124d1cb6704dbf3f5b264996888760beb9815e2df62bd894f6c1e2"
         },
         "OP_Adapter_57073": {
           "address": "0x545E43B6eC2f9a44CAa531298699Ff05958670B5",
@@ -243,14 +243,14 @@
           "transaction_hash": "0x40be70706bded78cf87a9faad18dc622d94b2ca62f371ab84264cd8e8fe6a526"
         },
         "PermissionedMulticallHandler_CCTP_USDC": {
-          "address": "0xDd52f8134f85f3979fbA24387Ce0CEC05937259E",
-          "block_number": 25050834,
-          "transaction_hash": "0xc7f656f7ae6a105c3cef94d67c488c14b2e44037af06dd3541d13e87305b8d53"
+          "address": "0x2c18ef9B95DCAb53a8b0863062a7DD15bcAe5Dbd",
+          "block_number": 25174137,
+          "transaction_hash": "0xabd1d195cd919c4ed2721d23a4f0bbdb068bf38b6ad6be13f9d7d6cc5bad4d45"
         },
         "SponsoredCCTPDstPeriphery_CCTP_USDC": {
-          "address": "0x214C19FBcdFb683F2c726B4BBAf24AB483bFaDf3",
-          "block_number": 25050837,
-          "transaction_hash": "0xd3a1f51d6917a22db3fafe940a9ce0b72986974eee1861c0706d46a49ba408e2"
+          "address": "0xbefb16c7452d35ebc9C61B200c6Fd02D37600A1e",
+          "block_number": 25174139,
+          "transaction_hash": "0x04cb6f7887e82fd70a67daaaad97e567d7c5c9d82cb0cecb9030ae2be289ee4a"
         },
         "SponsoredCCTPSrcPeriphery": {
           "address": "0x6769155b16F25D317819eFef011E0A50A48e83c5",
@@ -982,19 +982,19 @@
           "transaction_hash": "0x188d49f786ebe99a6dbeb7c845d525064431a1eb615d0bea275d8da8a32953b1"
         },
         "PermissionedMulticallHandler_CCTP_USDC": {
-          "address": "0xD7B719ed2b02Bfa0247600EDd6bd8Fb3957e95c8",
-          "block_number": 33686717,
-          "transaction_hash": "0xa3e3ec441424e7957da3da14056c19e5fbe60c5e489e8cb974b4612ac6a2d213"
+          "address": "0xe76ad9927B255Ee54c66609c07cb28E833a5837f",
+          "block_number": 35615373,
+          "transaction_hash": "0x7a5756becbd9c58e687002d39c82f0898f2b388cce08f9788494175bf6c2eb7a"
         },
         "DonationBox_CCTP_USDC": {
-          "address": "0xe3D0D1B6d3571EDC9657dB5076AC1Be5f0bBfE60",
-          "block_number": 33686717,
-          "transaction_hash": "0x51bc99dd5ba78198246e16eee7b2f94dbe123720f05bffd1dd0862d5da8e2fb5"
+          "address": "0xc010F9F6773a715a88381Ac9bF3D3Ac7f3ae7E46",
+          "block_number": 35615373,
+          "transaction_hash": "0xd62fca5e93ca501e482fb31ceb5d6e586aac3ae4fce3efd55c21a28f74c136ba"
         },
         "SponsoredCCTPDstPeriphery_CCTP_USDC": {
-          "address": "0x1CFE31eD57c2d2b4CB69c0298A1b586965b882d5",
-          "block_number": 33686717,
-          "transaction_hash": "0x5730f65ea3507b2daea9a0a143b3da717d7f2194e428993fb04fddfb714eb66e"
+          "address": "0x05BC0022549F302926954Ec938b4d0550a89C294",
+          "block_number": 35615373,
+          "transaction_hash": "0x463d6f2f62c3de1a7d717cd5a7aebb010d89d70e5041771825fb56987b44e786"
         },
         "PermissionedMulticallHandler_CCTP_USDH": {
           "address": "0x9EE4300b6af03392bE493fa769DE33bb07242bfb",
@@ -1454,19 +1454,19 @@
           "transaction_hash": "0x3afa31b24ca3a0538d2847f17557c154c22e4c1b1c301bde012fdb322633d474"
         },
         "PermissionedMulticallHandler_CCTP_USDC": {
-          "address": "0xB6CAAfD8Ecf18385fFc7c020327E111a1D40A2D4",
-          "block_number": 44959757,
-          "transaction_hash": "0x0e3e581e4970cb3b9a193f8fddf7a63cbcc4c4f7b980139a6f685fbbfec1d459"
+          "address": "0xdE461AFeDc4578b97e44869C198c34046191439A",
+          "block_number": 46467909,
+          "transaction_hash": "0xe9c8ab8347d6120223685361b021a030656b52a05843c97f2e015fa84b014681"
         },
         "DonationBox_CCTP_USDC": {
-          "address": "0x3ff139d8d5519555aA13b0eBd357B0Ba810f06Df",
-          "block_number": 44959758,
-          "transaction_hash": "0x019b8a736e60768ec4410e4e38c8ae4385e23e72c0cdcc9f305269d1208948c5"
+          "address": "0xFaE9984e56046E87F651687AE2148Ad0685e0cd4",
+          "block_number": 46467910,
+          "transaction_hash": "0x2b1cd75f2d66d63bf645cd38eec928cb37c1a76f4bc92b080b5615b26ebfc662"
         },
         "SponsoredCCTPDstPeriphery_CCTP_USDC": {
-          "address": "0x8dEDA155E446F5d90579C3DCe560e5b00e93F773",
-          "block_number": 44959760,
-          "transaction_hash": "0x052db9819150099889e890e641781eedcb3f7e016f87d72bea2984ce6554d350"
+          "address": "0xa80E055C308d2C71Ff6242E35Df247635AE0b297",
+          "block_number": 46467911,
+          "transaction_hash": "0xd0c3a66a19b65bceee0d50e71a7b05efa2e1d2b540ab794a89527547be934734"
         },
         "SponsoredCCTPSrcPeriphery": {
           "address": "0xa30968D3468316D957B9115EAad3C1c8E450116d",
