@@ -54,7 +54,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePoolVerifier                      | [0x3Fb9cED51E968594C87963a371Ed90c39519f65A](https://etherscan.io/address/0x3Fb9cED51E968594C87963a371Ed90c39519f65A) |
 | SponsoredCCTPDstPeriphery_CCTP_USDC    | [0xbefb16c7452d35ebc9C61B200c6Fd02D37600A1e](https://etherscan.io/address/0xbefb16c7452d35ebc9C61B200c6Fd02D37600A1e) |
 | SponsoredCCTPSrcPeriphery              | [0x6769155b16F25D317819eFef011E0A50A48e83c5](https://etherscan.io/address/0x6769155b16F25D317819eFef011E0A50A48e83c5) |
-| SponsoredOFTSrcPeriphery               | [0xc80B267469D509ae45Df65845B291CBbe1945CB9](https://etherscan.io/address/0xc80B267469D509ae45Df65845B291CBbe1945CB9) |
+| SponsoredOFTSrcPeriphery               | [0x13CfBB9D894e98f40f978B184EB7BB1fe6C2F564](https://etherscan.io/address/0x13CfBB9D894e98f40f978B184EB7BB1fe6C2F564) |
 | TransferProxy                          | [0x03743372098Aa51E1fCe537D51025F08b55C4144](https://etherscan.io/address/0x03743372098Aa51E1fCe537D51025F08b55C4144) |
 | Universal_Adapter_143                  | [0xC29a3Ba0fBf477F16Fd53d2C438Eade024FD8452](https://etherscan.io/address/0xC29a3Ba0fBf477F16Fd53d2C438Eade024FD8452) |
 | Universal_Adapter_4217                 | [0x4577980eBFCC6fC8ff516aC06dA9e729c40cA57c](https://etherscan.io/address/0x4577980eBFCC6fC8ff516aC06dA9e729c40cA57c) |
@@ -128,7 +128,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePoolPeriphery               | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://uniscan.xyz/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
 | SpokePoolVerifier                | [0x3Fb9cED51E968594C87963a371Ed90c39519f65A](https://uniscan.xyz/address/0x3Fb9cED51E968594C87963a371Ed90c39519f65A) |
 | SponsoredCCTPSrcPeriphery        | [0xce9Cf0C8f8121b573f6212344F53BC7746846e71](https://uniscan.xyz/address/0xce9Cf0C8f8121b573f6212344F53BC7746846e71) |
-| SponsoredOFTSrcPeriphery         | [0xC920dAbe5f40d0785Be9b4aCf5B4B8D662a5955A](https://uniscan.xyz/address/0xC920dAbe5f40d0785Be9b4aCf5B4B8D662a5955A) |
+| SponsoredOFTSrcPeriphery         | [0x9d7B6Ea64E9fAEBEf98170210548A777605EDE87](https://uniscan.xyz/address/0x9d7B6Ea64E9fAEBEf98170210548A777605EDE87) |
 | WithdrawImplementation           | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://uniscan.xyz/address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
 
 ## Polygon (137)
@@ -153,7 +153,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePoolPeriphery               | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://polygonscan.com/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
 | SpokePoolVerifier                | [0x3Fb9cED51E968594C87963a371Ed90c39519f65A](https://polygonscan.com/address/0x3Fb9cED51E968594C87963a371Ed90c39519f65A) |
 | SponsoredCCTPSrcPeriphery        | [0x6005CD9f10c0Dc654445f138350b2FA7370BE42d](https://polygonscan.com/address/0x6005CD9f10c0Dc654445f138350b2FA7370BE42d) |
-| SponsoredOFTSrcPeriphery         | [0x43e15Fb40DaDdA50E1d2BA300416811f6c28540c](https://polygonscan.com/address/0x43e15Fb40DaDdA50E1d2BA300416811f6c28540c) |
+| SponsoredOFTSrcPeriphery         | [0x30b2cABf5ce54466ce5bC573d10E8328B6D538B4](https://polygonscan.com/address/0x30b2cABf5ce54466ce5bC573d10E8328B6D538B4) |
 | TransferProxy                    | [0x03743372098Aa51E1fCe537D51025F08b55C4144](https://polygonscan.com/address/0x03743372098Aa51E1fCe537D51025F08b55C4144) |
 | UniswapV3_SwapAndBridge          | [0x9220Fa27ae680E4e8D9733932128FA73362E0393](https://polygonscan.com/address/0x9220Fa27ae680E4e8D9733932128FA73362E0393) |
 | UniswapV3_UniversalSwapAndBridge | [0xC2dCB88873E00c9d401De2CBBa4C6A28f8A6e2c2](https://polygonscan.com/address/0xC2dCB88873E00c9d401De2CBBa4C6A28f8A6e2c2) |
@@ -177,7 +177,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePool                        | [0xd2ecb3afe598b746F8123CaE365a598DA831A449](https://monadvision.com/address/0xd2ecb3afe598b746F8123CaE365a598DA831A449) |
 | SpokePoolPeriphery               | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://monadvision.com/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
 | SponsoredCCTPSrcPeriphery        | [0xc49226858478DE8757E425661b1B5297102330d7](https://monadvision.com/address/0xc49226858478DE8757E425661b1B5297102330d7) |
-| SponsoredOFTSrcPeriphery         | [0xB0C6Ed64a77A3D8F61b21922B13F39525Fbf5fC0](https://monadvision.com/address/0xB0C6Ed64a77A3D8F61b21922B13F39525Fbf5fC0) |
+| SponsoredOFTSrcPeriphery         | [0x6805C0A5D73884fDc30F83Cd949F431Ba60fE17B](https://monadvision.com/address/0x6805C0A5D73884fDc30F83Cd949F431Ba60fE17B) |
 | WithdrawImplementation           | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://monadvision.com/address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
 
 ## Lens (232)
@@ -246,13 +246,13 @@ This file contains the latest deployed smart contract addresses from the broadca
 | DonationBox_CCTP_USDC                  | [0xc010F9F6773a715a88381Ac9bF3D3Ac7f3ae7E46](https://hyperevmscan.io//address/0xc010F9F6773a715a88381Ac9bF3D3Ac7f3ae7E46) |
 | DonationBox_CCTP_USDC_EVM              | [0x64a0A69d16518E4544fAb83C624e01339DC36945](https://hyperevmscan.io//address/0x64a0A69d16518E4544fAb83C624e01339DC36945) |
 | DonationBox_CCTP_USDH                  | [0x35B7D6e007f499c806F6d6742d7285D285e17F29](https://hyperevmscan.io//address/0x35B7D6e007f499c806F6d6742d7285D285e17F29) |
-| DonationBox_OFT_USDT                   | [0x1635Eb08fe35e8297ddd394Abc6d53f39330A8FE](https://hyperevmscan.io//address/0x1635Eb08fe35e8297ddd394Abc6d53f39330A8FE) |
-| DstOFTHandler_OFT_USDT                 | [0xeb8feE79B59D048162986B0432a187Be46322284](https://hyperevmscan.io//address/0xeb8feE79B59D048162986B0432a187Be46322284) |
+| DonationBox_OFT_USDT                   | [0x39a038a29c86A869f1181575fe2449B6984C86A7](https://hyperevmscan.io//address/0x39a038a29c86A869f1181575fe2449B6984C86A7) |
+| DstOFTHandler_OFT_USDT                 | [0x1fE11B217cD3E268D45e402fF7a74D789d6038e5](https://hyperevmscan.io//address/0x1fE11B217cD3E268D45e402fF7a74D789d6038e5) |
 | HyperliquidDepositHandler              | [0xbFB53E9C8acCe6D6aC54885A8e33A7Aec95427D5](https://hyperevmscan.io//address/0xbFB53E9C8acCe6D6aC54885A8e33A7Aec95427D5) |
 | MulticallHandler                       | [0x5E7840E06fAcCb6d1c3b5F5E0d1d3d07F2829bba](https://hyperevmscan.io//address/0x5E7840E06fAcCb6d1c3b5F5E0d1d3d07F2829bba) |
 | PermissionedMulticallHandler_CCTP_USDC | [0xe76ad9927B255Ee54c66609c07cb28E833a5837f](https://hyperevmscan.io//address/0xe76ad9927B255Ee54c66609c07cb28E833a5837f) |
 | PermissionedMulticallHandler_CCTP_USDH | [0x9EE4300b6af03392bE493fa769DE33bb07242bfb](https://hyperevmscan.io//address/0x9EE4300b6af03392bE493fa769DE33bb07242bfb) |
-| PermissionedMulticallHandler_OFT_USDT  | [0xeaa13e675Fb95821B99D34B9c94c3D60fecAdd4A](https://hyperevmscan.io//address/0xeaa13e675Fb95821B99D34B9c94c3D60fecAdd4A) |
+| PermissionedMulticallHandler_OFT_USDT  | [0x1E5224900B7508D10e28C4627DC4285E50535B1b](https://hyperevmscan.io//address/0x1E5224900B7508D10e28C4627DC4285E50535B1b) |
 | Safe                                   | [0xd396CcB6770EAB84045c9Bce2939c478639E2A7F](https://hyperevmscan.io//address/0xd396CcB6770EAB84045c9Bce2939c478639E2A7F) |
 | SP1Helios                              | [0xc19B7EF43a6eBd393446F401d1eCFac01B181ac0](https://hyperevmscan.io//address/0xc19B7EF43a6eBd393446F401d1eCFac01B181ac0) |
 | SpokePool                              | [0x35E63eA3eb0fb7A3bc543C71FB66412e1F6B0E04](https://hyperevmscan.io//address/0x35E63eA3eb0fb7A3bc543C71FB66412e1F6B0E04) |
@@ -261,7 +261,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SponsoredCCTPDstPeriphery_CCTP_USDC    | [0x05BC0022549F302926954Ec938b4d0550a89C294](https://hyperevmscan.io//address/0x05BC0022549F302926954Ec938b4d0550a89C294) |
 | SponsoredCCTPDstPeriphery_CCTP_USDH    | [0x74dfB6Ab65419Fd2022614Fa8BA45e9f50a3aE59](https://hyperevmscan.io//address/0x74dfB6Ab65419Fd2022614Fa8BA45e9f50a3aE59) |
 | SponsoredCCTPSrcPeriphery              | [0xF4E32c4aC479f0B007BC005Ec0F481A2C78Ba1B4](https://hyperevmscan.io//address/0xF4E32c4aC479f0B007BC005Ec0F481A2C78Ba1B4) |
-| SponsoredOFTSrcPeriphery               | [0x93e1E5E9D840e758CC016F8b13cDf5dbAeca4b06](https://hyperevmscan.io//address/0x93e1E5E9D840e758CC016F8b13cDf5dbAeca4b06) |
+| SponsoredOFTSrcPeriphery               | [0xf74d94dBb6df577820448a6e0908B601855BCa37](https://hyperevmscan.io//address/0xf74d94dBb6df577820448a6e0908B601855BCa37) |
 | TransferProxy                          | [0x8b2C0BFaBD6DaD8cc700dde3F168D3c81CF0eEfF](https://hyperevmscan.io//address/0x8b2C0BFaBD6DaD8cc700dde3F168D3c81CF0eEfF) |
 | WithdrawImplementation                 | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://hyperevmscan.io//address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
 
@@ -317,7 +317,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | Safe                           | [0xd396CcB6770EAB84045c9Bce2939c478639E2A7F](https://megaeth.blockscout.com/address/0xd396CcB6770EAB84045c9Bce2939c478639E2A7F) |
 | SpokePool                      | [0x3Db06DA8F0a24A525f314eeC954fC5c6a973d40E](https://megaeth.blockscout.com/address/0x3Db06DA8F0a24A525f314eeC954fC5c6a973d40E) |
 | SpokePoolPeriphery             | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://megaeth.blockscout.com/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
-| SponsoredOFTSrcPeriphery       | [0x02D65fb01d3d88127dF19838902ba42c6239c0Fd](https://megaeth.blockscout.com/address/0x02D65fb01d3d88127dF19838902ba42c6239c0Fd) |
+| SponsoredOFTSrcPeriphery       | [0x700Cb4917E21178CE5B617D6cAf976513682Dd40](https://megaeth.blockscout.com/address/0x700Cb4917E21178CE5B617D6cAf976513682Dd40) |
 | WithdrawImplementation         | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://megaeth.blockscout.com/address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
 
 ## Robinhood (4663)
@@ -428,7 +428,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePoolPeriphery               | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://arbiscan.io/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
 | SpokePoolVerifier                | [0x3Fb9cED51E968594C87963a371Ed90c39519f65A](https://arbiscan.io/address/0x3Fb9cED51E968594C87963a371Ed90c39519f65A) |
 | SponsoredCCTPSrcPeriphery        | [0xc9c54d789ebc18169d942E781C75bb4e3D19a27b](https://arbiscan.io/address/0xc9c54d789ebc18169d942E781C75bb4e3D19a27b) |
-| SponsoredOFTSrcPeriphery         | [0x39E4a5a7dED068831ea8D1c1012CEa07a811F624](https://arbiscan.io/address/0x39E4a5a7dED068831ea8D1c1012CEa07a811F624) |
+| SponsoredOFTSrcPeriphery         | [0x12954e33EaE4f5797e4736d8c2aDA4bD70Cd9826](https://arbiscan.io/address/0x12954e33EaE4f5797e4736d8c2aDA4bD70Cd9826) |
 | TransferProxy                    | [0x03743372098Aa51E1fCe537D51025F08b55C4144](https://arbiscan.io/address/0x03743372098Aa51E1fCe537D51025F08b55C4144) |
 | UniswapV3_SwapAndBridge          | [0xF633b72A4C2Fb73b77A379bf72864A825aD35b6D](https://arbiscan.io/address/0xF633b72A4C2Fb73b77A379bf72864A825aD35b6D) |
 | WithdrawImplementation           | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://arbiscan.io/address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
@@ -475,7 +475,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | SpokePoolPeriphery               | [0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af](https://explorer.inkonchain.com/address/0x4E9eF0a5fe749079Dd11e68AAd5d75FCcfaAf9Af) |
 | SpokePoolVerifier                | [0x3Fb9cED51E968594C87963a371Ed90c39519f65A](https://explorer.inkonchain.com/address/0x3Fb9cED51E968594C87963a371Ed90c39519f65A) |
 | SponsoredCCTPSrcPeriphery        | [0x1771c470d41b8c39338450C380bf2C080a2CEdD8](https://explorer.inkonchain.com/address/0x1771c470d41b8c39338450C380bf2C080a2CEdD8) |
-| SponsoredOFTSrcPeriphery         | [0xFE9D541c92E4e90437C7152A00244886dE37a658](https://explorer.inkonchain.com/address/0xFE9D541c92E4e90437C7152A00244886dE37a658) |
+| SponsoredOFTSrcPeriphery         | [0xE58480CA74f1A819faFd777BEDED4E2D5629943d](https://explorer.inkonchain.com/address/0xE58480CA74f1A819faFd777BEDED4E2D5629943d) |
 | WithdrawImplementation           | [0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9](https://explorer.inkonchain.com/address/0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9) |
 
 ## Linea (59144)
