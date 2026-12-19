@@ -1,12 +1,10 @@
-import * as anchor from "@coral-xyz/anchor";
-import { BorshCoder, EventParser, Program } from "@coral-xyz/anchor";
+import "./provider";
+import * as anchor from "@anchor-lang/core";
+import { BorshCoder, EventParser, Program } from "@anchor-lang/core";
 import { expect } from "chai";
 import { Test } from "../../target/types/test";
 
 describe("utils.events", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
-
   const program = anchor.workspace.Test as Program<Test>;
 
   const createLargeLog = async (size: number) => {
@@ -43,7 +41,7 @@ describe("utils.events", () => {
     const events = eventParser.parseLogs(logs);
 
     const returnEvents: any[] = [];
-    for (let event of events) {
+    for (const event of events) {
       returnEvents.push(event);
     }
 
@@ -80,7 +78,7 @@ describe("utils.events", () => {
     let recoveredFunctionName;
     let recoveredLength;
 
-    for (let signature of pastSignatures) {
+    for (const signature of pastSignatures) {
       const txResult = await connection.getParsedTransaction(signature.signature, {
         commitment: "confirmed",
         maxSupportedTransactionVersion: 0,
@@ -103,7 +101,6 @@ describe("utils.events", () => {
       let decodedIx;
       if ("data" in instruction) {
         decodedIx = borshCoder.instruction.decode(instruction.data, "base58");
-        recoveredFunctionName = decodedIx?.name;
       } else {
         console.error("Instruction does not have data");
       }

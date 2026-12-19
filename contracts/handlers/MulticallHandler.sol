@@ -17,6 +17,9 @@ import "@openzeppelin/contracts-v4/security/ReentrancyGuard.sol";
  * @dev This contract is a stateless utility with no per-user accounting or admin rescue. Tokens delivered to it
  * are expected to be consumed in the same transaction; any balances left on the contract can be claimed by any
  * caller.
+ *
+ * @dev Because anyone can route a call through this contract, chain-specific variants must block any target that
+ * lets the handler mutate persistent state about itself that outlives the fill (see `_validateCallTarget`).
  */
 contract MulticallHandler is AcrossMessageHandler, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -89,6 +92,7 @@ contract MulticallHandler is AcrossMessageHandler, ReentrancyGuard {
         uint256 length = calls.length;
         for (uint256 i = 0; i < length; ++i) {
             Call memory call = calls[i];
+            _validateCallTarget(call.target);
 
             // If we are calling an EOA with calldata, assume target was incorrectly specified and revert.
             if (call.callData.length > 0 && call.target.code.length == 0) {
@@ -137,6 +141,7 @@ contract MulticallHandler is AcrossMessageHandler, ReentrancyGuard {
         uint256 value,
         Replacement[] calldata replacement
     ) external onlySelf {
+        _validateCallTarget(target);
         for (uint256 i = 0; i < replacement.length; ++i) {
             uint256 bal = 0;
             if (replacement[i].token != address(0)) {
@@ -182,6 +187,14 @@ contract MulticallHandler is AcrossMessageHandler, ReentrancyGuard {
     function _safeTransfer(address token, address to, uint256 amount) internal virtual {
         IERC20(token).safeTransfer(to, amount);
     }
+
+    /**
+     * @notice Hook run before every outbound call made on behalf of a message. No-op by default.
+     * @dev Chain-specific variants override this to revert on targets that would let an arbitrary depositor change
+     * persistent state of the handler account itself, e.g. a registry that lets `msg.sender` divert its own inbound
+     * transfers. Such a change would outlive the fill and silently redirect every later fill to this handler.
+     */
+    function _validateCallTarget(address target) internal view virtual {} // solhint-disable-line no-empty-blocks
 
     function _requireSelf() internal view {
         // Must be called by this contract to ensure that this cannot be triggered without the explicit consent of the

@@ -4,11 +4,13 @@
     "module": "commonjs",
     "strict": true,
     "esModuleInterop": true,
+    "rootDir": ".",
     "outDir": "./dist",
     "declaration": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "types": ["node"],
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },
-  "include": ["./index.ts", "utils/utils.ts", "src/types"]
+  "include": ["./index.ts", "src/types/*.d.ts"]
 }

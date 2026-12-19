@@ -1,8 +1,8 @@
 // This script finalizes the message on the SponsoredCCTPDstPeriphery contract.
 
 import { PUBLIC_NETWORKS } from "@across-protocol/constants";
-import * as anchor from "@coral-xyz/anchor";
-import { AnchorProvider } from "@coral-xyz/anchor";
+import * as anchor from "@anchor-lang/core";
+import { AnchorProvider } from "@anchor-lang/core";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import {
@@ -52,7 +52,7 @@ async function getDeposits(txSignature: string): Promise<{ quoteSignature: Buffe
   if (!txResult) {
     throw new Error(`Transaction ${txSignature} not found`);
   }
-  if (!!txResult.meta?.err) {
+  if (txResult.meta?.err) {
     throw new Error(`Transaction ${txSignature} failed: ${txResult.meta.err}`);
   }
 

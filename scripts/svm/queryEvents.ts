@@ -1,6 +1,6 @@
 // This script queries the events of the spoke pool and prints them in a human readable format.
-import * as anchor from "@coral-xyz/anchor";
-import { AnchorProvider, Program } from "@coral-xyz/anchor";
+import * as anchor from "@anchor-lang/core";
+import { AnchorProvider, Program } from "@anchor-lang/core";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import { readProgramEvents, stringifyCpiEvent } from "../../src/svm/web3-v1";
@@ -40,7 +40,7 @@ async function queryEvents(): Promise<void> {
   const argv = await argvPromise;
   const eventName = argv.eventName || "any";
   const events = await readProgramEvents(provider.connection, program, "confirmed");
-  const filteredEvents = events.filter((event) => (eventName == "any" ? true : event.name == eventName));
+  const filteredEvents = events.filter((event) => (eventName === "any" ? true : event.name === eventName));
   const formattedEvents = filteredEvents.map((event) => stringifyCpiEvent(event.data, event.name));
   console.log(JSON.stringify(formattedEvents, null, 2));
 }

@@ -83,6 +83,7 @@ contract SwapProxy is ReentrancyGuard, SafeTransferERC20 {
     ) external nonReentrant returns (uint256 outputAmount) {
         // Prevent nonce invalidation attack by disallowing exchange to be the permit2 address
         if (exchange == address(permit2)) revert InvalidExchange();
+        _validateExchange(exchange);
 
         // We'll return the final balance of output tokens
 
@@ -129,6 +130,14 @@ contract SwapProxy is ReentrancyGuard, SafeTransferERC20 {
         // Return the net amount received from the swap
         return outputBalance;
     }
+
+    /**
+     * @notice Hook run before the swap touches the exchange. No-op by default.
+     * @dev Chain-specific variants override this to revert on exchanges that would let an arbitrary caller change
+     * persistent state of this proxy's own account, e.g. a registry that lets `msg.sender` divert its own inbound
+     * transfers, which would make every later swap's output silently never arrive.
+     */
+    function _validateExchange(address exchange) internal view virtual {} // solhint-disable-line no-empty-blocks
 
     /**
      * @notice Verifies that the signer is the owner of the signing contract.

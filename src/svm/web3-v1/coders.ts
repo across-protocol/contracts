@@ -1,7 +1,7 @@
-import { BorshAccountsCoder } from "@coral-xyz/anchor";
-import { IdlCoder } from "@coral-xyz/anchor/dist/cjs/coder/borsh/idl";
-import { IdlTypeDef } from "@coral-xyz/anchor/dist/cjs/idl";
-import * as borsh from "@coral-xyz/borsh";
+import { BorshAccountsCoder } from "@anchor-lang/core";
+import { IdlCoder } from "@anchor-lang/core/dist/cjs/coder/borsh/idl";
+import { IdlTypeDef } from "@anchor-lang/core/dist/cjs/idl";
+import * as borsh from "@anchor-lang/borsh";
 import {
   CompiledInstruction,
   Message,
@@ -12,7 +12,8 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import bs58 from "bs58";
-import { Layout } from "buffer-layout";
+// eslint-disable-next-line n/no-extraneous-import -- Type-only, see src/types/buffer-layout.d.ts.
+import type { Layout } from "buffer-layout";
 import { AcrossPlusMessage } from "../../types/svm";
 
 /**

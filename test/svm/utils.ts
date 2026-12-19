@@ -1,28 +1,17 @@
-import { BN, Program, workspace } from "@coral-xyz/anchor";
-import {
-  airdropFactory,
-  createSolanaRpc,
-  createSolanaRpcSubscriptions,
-  generateKeyPairSigner,
-  lamports,
-} from "@solana/kit";
-import { AccountMeta, Commitment, Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { BN } from "@anchor-lang/core";
+import { Commitment, Connection, Keypair, PublicKey } from "@solana/web3.js";
 import * as crypto from "crypto";
-import { BigNumber, ethers } from "ethers";
+import { ethers } from "ethers";
 import {
-  AcrossPlusMessageCoder,
   calculateRelayHashUint8Array,
   findProgramAddress,
-  MulticallHandlerCoder,
   readEvents,
   readProgramEvents,
   relayerRefundHashFn,
-  RpcClient,
-} from "../../src/svm";
-import { MulticallHandler } from "../../target/types/multicall_handler";
+} from "../../src/svm/web3-v1";
 
 import { MerkleTree } from "../../utils/MerkleTree";
-import { RelayerRefundLeaf, RelayerRefundLeafType } from "../../src/types/svm";
+import { RelayerRefundLeaf, RelayerRefundLeafSolana, RelayerRefundLeafType } from "../../src/types/svm";
 
 export { calculateRelayHashUint8Array, findProgramAddress, readEvents, readProgramEvents };
 
@@ -80,12 +69,12 @@ export function buildRelayerRefundMerkleTree({
   svmRelayers?: PublicKey[];
   evmRelayers?: string[];
   evmTokenAddress?: string;
-  evmRefundAmounts?: BigNumber[];
+  evmRefundAmounts?: bigint[];
   svmRefundAmounts?: BN[];
 }): { relayerRefundLeaves: RelayerRefundLeafType[]; merkleTree: MerkleTree<RelayerRefundLeafType> } {
   const relayerRefundLeaves: RelayerRefundLeafType[] = [];
 
-  const createSolanaLeaf = (index: number) => ({
+  const createSolanaLeaf = (index: number): RelayerRefundLeafSolana => ({
     isSolana: true,
     leafId: new BN(index),
     chainId: new BN(chainId),
@@ -95,16 +84,15 @@ export function buildRelayerRefundMerkleTree({
     refundAmounts: svmRefundAmounts || [new BN(randomBigInt(2).toString()), new BN(randomBigInt(2).toString())],
   });
 
-  const createEvmLeaf = (index: number) =>
-    ({
-      isSolana: false,
-      leafId: BigNumber.from(index),
-      chainId: BigNumber.from(chainId),
-      amountToReturn: BigNumber.from(0),
-      l2TokenAddress: evmTokenAddress ?? randomAddress(),
-      refundAddresses: evmRelayers || [randomAddress(), randomAddress()],
-      refundAmounts: evmRefundAmounts || [BigNumber.from(randomBigInt()), BigNumber.from(randomBigInt())],
-    }) as RelayerRefundLeaf;
+  const createEvmLeaf = (index: number): RelayerRefundLeaf => ({
+    isSolana: false,
+    leafId: BigInt(index),
+    chainId: BigInt(chainId),
+    amountToReturn: 0n,
+    l2TokenAddress: evmTokenAddress ?? randomAddress(),
+    refundAddresses: evmRelayers || [randomAddress(), randomAddress()],
+    refundAmounts: evmRefundAmounts || [randomBigInt(), randomBigInt()],
+  });
 
   if (mixLeaves) {
     let solanaIndex = 0;
@@ -132,42 +120,6 @@ export function buildRelayerRefundMerkleTree({
 
   return { relayerRefundLeaves, merkleTree };
 }
-
-// Encodes empty list of multicall handler instructions to be used as a test message field for fills.
-export function testAcrossPlusMessage() {
-  const handlerProgram = workspace.MulticallHandler as Program<MulticallHandler>;
-  const multicallHandlerCoder = new MulticallHandlerCoder([]);
-  const handlerMessage = multicallHandlerCoder.encode();
-  const message = new AcrossPlusMessageCoder({
-    handler: handlerProgram.programId,
-    readOnlyLen: multicallHandlerCoder.readOnlyLen,
-    valueAmount: new BN(0),
-    accounts: multicallHandlerCoder.compiledMessage.accountKeys,
-    handlerMessage,
-  });
-  const encodedMessage = message.encode();
-  const fillRemainingAccounts: AccountMeta[] = [
-    { pubkey: handlerProgram.programId, isSigner: false, isWritable: false },
-    ...multicallHandlerCoder.compiledKeyMetas,
-  ];
-  return { encodedMessage, fillRemainingAccounts };
-}
-
-export const createDefaultSolanaClient = () => {
-  const rpc = createSolanaRpc("http://127.0.0.1:8899");
-  const rpcSubscriptions = createSolanaRpcSubscriptions("ws://127.0.0.1:8900");
-  return { rpc, rpcSubscriptions };
-};
-
-export const generateKeyPairSignerWithSol = async (rpcClient: RpcClient, putativeLamports: bigint = 1_000_000_000n) => {
-  const signer = await generateKeyPairSigner();
-  await airdropFactory(rpcClient)({
-    recipientAddress: signer.address,
-    lamports: lamports(putativeLamports),
-    commitment: "confirmed",
-  });
-  return signer;
-};
 
 export const requestAndConfirmAirdrop = async (
   connection: Connection,

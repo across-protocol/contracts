@@ -1,14 +1,12 @@
-import * as anchor from "@coral-xyz/anchor";
-import { Program } from "@coral-xyz/anchor";
+import { provider } from "./provider";
+import * as anchor from "@anchor-lang/core";
+import { Program } from "@anchor-lang/core";
 import { Test } from "../../target/types/test";
 import { assert } from "chai";
 import { SystemProgram } from "@solana/web3.js";
 
 describe("utils.bitmap", () => {
-  anchor.setProvider(anchor.AnchorProvider.env());
-
   const program = anchor.workspace.Test as Program<Test>;
-  const provider = anchor.AnchorProvider.env();
 
   let bitmapAccount: anchor.web3.PublicKey;
   const signer = (provider.wallet as anchor.Wallet).payer;
@@ -29,7 +27,7 @@ describe("utils.bitmap", () => {
     const indices = [0, 1, 42, 69, 1449, 1501];
 
     for (const index of indices) {
-      let isClaimed = await program.methods
+      const isClaimed = await program.methods
         .testIsClaimed(index)
         .accounts({
           bitmapAccount,
@@ -48,7 +46,7 @@ describe("utils.bitmap", () => {
     }
 
     for (const index of indices) {
-      let isClaimed = await program.methods
+      const isClaimed = await program.methods
         .testIsClaimed(index)
         .accounts({
           bitmapAccount,
@@ -60,7 +58,7 @@ describe("utils.bitmap", () => {
     // Checking all other indices to ensure they are not claimed.
     for (let i = 0; i <= Math.max(...indices); i++) {
       if (!indices.includes(i)) {
-        let isClaimed = await program.methods
+        const isClaimed = await program.methods
           .testIsClaimed(i)
           .accounts({
             bitmapAccount,

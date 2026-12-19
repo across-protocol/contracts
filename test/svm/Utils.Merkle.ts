@@ -1,10 +1,10 @@
-import * as anchor from "@coral-xyz/anchor";
-import { Program } from "@coral-xyz/anchor";
+import "./provider";
+import * as anchor from "@anchor-lang/core";
+import { Program } from "@anchor-lang/core";
 import { Test } from "../../target/types/test";
 import { assert } from "chai";
 import { MerkleTree } from "../../utils/MerkleTree";
-import { ethers } from "ethers";
-import { BigNumberish } from "ethers";
+import { BigNumberish, ethers } from "ethers";
 import { common } from "./SvmSpoke.common";
 const { assertSE } = common;
 
@@ -28,9 +28,6 @@ export function randomBigInt(bytes = 32, signed = false) {
 }
 
 describe("utils.merkle", () => {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);
-
   const program = anchor.workspace.Test as Program<Test>;
   it("Test merkle proof verification Across", async () => {
     const relayerRefundLeaves: RelayerRefundLeaf[] = [];
