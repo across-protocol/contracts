@@ -468,7 +468,7 @@ function extractContractAddresses(broadcastFile: BroadcastFile): Contract[] {
             // canonical deployment on their chain; file them under the mainline name so lookups resolve the same
             // key on every chain.
             contractName = contractName.replace(/^(Tron_|Tempo_?)/, "");
-          } else if (contractName.endsWith("_SpokePool")) {
+          } else if (contractName.endsWith("_SpokePool") || contractName.startsWith("DonationBox")) {
             // skip the SpokePool implementation (the proxy, handled above, is the canonical address)
             continue;
           } else if (contractName === "CounterfactualBeacon" || contractName === "CounterfactualBeaconBootstrap") {
@@ -532,12 +532,6 @@ function extractContractAddresses(broadcastFile: BroadcastFile): Contract[] {
           const safeRole = broadcastFile.scriptName.match(/^DeploySafe_(.+)\.s\.sol$/);
           if (safeRole) {
             contractName += `_${safeRole[1]}`;
-          } else if (broadcastFile.scriptName === "DeployDstHandler.s.sol") {
-            contractName += "_OFT_USDT";
-          } else if (broadcastFile.scriptName === "DeploySponsoredCCTPDstPeriphery.s.sol") {
-            contractName += "_CCTP_USDC";
-          } else if (broadcastFile.scriptName === "DeploySponsoredCCTPDstPeripheryUSDH.s.sol") {
-            contractName += "_CCTP_USDH";
           }
 
           contracts.push({
