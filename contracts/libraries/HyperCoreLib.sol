@@ -476,6 +476,18 @@ library HyperCoreLib {
     }
 
     /**
+     * @notice Checks whether an address is shaped like a system address: HYPE's fixed one, or the asset bridge
+     *         prefix carrying a core index id in its low 8 bytes.
+     * @dev The inverse of `tryToSystemAddress` over the whole uint64 id domain, with no precompile read: it says
+     *      nothing about whether a token exists at that index or is bridgeable.
+     * @param account The address to check
+     * @return True if `account` is a system address for some core index id, false otherwise
+     */
+    function isSystemAddress(address account) internal pure returns (bool) {
+        return account == HYPE_SYSTEM_ADDRESS || uint160(account) >> 64 == BASE_ASSET_BRIDGE_ADDRESS_UINT256 >> 64;
+    }
+
+    /**
      * @notice Returns an amount to send on HyperEVM to receive AT LEAST the minimumCoreReceiveAmount on HyperCore
      * @param minimumCoreReceiveAmount The minimum amount desired to receive on HyperCore
      * @param decimalDiff The decimal difference of evmDecimals - coreDecimals
