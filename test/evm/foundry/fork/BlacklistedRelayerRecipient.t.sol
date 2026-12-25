@@ -17,6 +17,8 @@ interface IUSDT {
     function addBlackList(address _evilUser) external;
 
     function getBlackListStatus(address _evilUser) external view returns (bool);
+
+    function getOwner() external view returns (address);
 }
 
 // Define a minimal interface for USDC. Note USDC returns a boolean after a transfer.
@@ -28,6 +30,8 @@ interface IUSDC {
     function transferFrom(address from, address to, uint256 value) external returns (bool);
 
     function blacklist(address _account) external;
+
+    function blacklister() external view returns (address);
 
     function isBlacklisted(address _account) external view returns (bool);
 }
@@ -94,7 +98,7 @@ contract MockSpokePoolTest is Test {
         // if a recipient is blacklisted the bundle payment should still work to them, even though they then cant
         // send the tokens after the fact.
         assertEq(usdt.getBlackListStatus(recipient1), false, "Recipient1 should not be blacklisted");
-        vm.prank(0xC6CDE7C39eB2f0F0095F41570af89eFC2C1Ea828); // USDT owner.
+        vm.prank(usdt.getOwner()); // USDT owner.
         usdt.addBlackList(recipient1);
         assertEq(usdt.getBlackListStatus(recipient1), true, "Recipient1 should be blacklisted");
 
@@ -121,7 +125,7 @@ contract MockSpokePoolTest is Test {
         // USDC blacklist blocks both the sender and recipient. Therefore if we a recipient within a bundle is
         // blacklisted, they should be credited for the refund amount that can be claimed later to a new address.
         assertEq(usdc.isBlacklisted(recipient1), false, "Recipient1 should not be blacklisted");
-        vm.prank(0x10DF6B6fe66dd319B1f82BaB2d054cbb61cdAD2e); // USDC blacklister
+        vm.prank(usdc.blacklister()); // USDC blacklister
         usdc.blacklist(recipient1);
         assertEq(usdc.isBlacklisted(recipient1), true, "Recipient1 should be blacklisted");
 
