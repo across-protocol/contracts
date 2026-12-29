@@ -788,8 +788,9 @@ contract SpokePoolPeripheryTest is Test {
         // Use an EOA address (depositor) as a non-contract address for spokePool
         address nonContractAddress = depositor;
 
-        // The call should revert when the spokePool is not a contract
-        vm.expectRevert();
+        // The call should revert when the spokePool is not a contract, rather than vacuously
+        // succeeding and sending the native tokens to the EOA without creating a deposit.
+        vm.expectRevert("SpokePool must be a contract");
         spokePoolPeriphery.depositNative{ value: 1 wei }(
             nonContractAddress, // spokePool - this is not a contract
             depositor, // depositor
@@ -806,6 +807,8 @@ contract SpokePoolPeripheryTest is Test {
             new bytes(0) // message
         );
 
+        // No native tokens left the depositor.
+        assertEq(depositor.balance, 1 ether);
         vm.stopPrank();
     }
 

@@ -258,6 +258,10 @@ contract SpokePoolPeriphery is
         uint32 exclusivityParameter,
         bytes memory message
     ) external payable override nonReentrant {
+        // A value call to an address without code succeeds vacuously, which would send the caller's
+        // native tokens to that address without creating a deposit. Revert instead, as documented
+        // in SpokePoolPeripheryInterface.
+        require(_isContract(spokePool), "SpokePool must be a contract");
         V3SpokePoolInterface(spokePool).deposit{ value: msg.value }(
             depositor.toBytes32(),
             recipient,
