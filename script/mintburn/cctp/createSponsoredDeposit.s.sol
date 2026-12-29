@@ -70,6 +70,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
             1000, // minFinalityThreshold
             400, // maxBpsToSponsor
             400, // maxUserSlippageBps
+            10800, // deadlineOffset (3 hours)
             HyperCoreLib.CORE_SPOT_DEX_ID,
             uint8(AccountCreationMode.Standard),
             uint8(SponsoredExecutionModeInterface.ExecutionMode.DirectToCore),
@@ -99,6 +100,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
             1000,
             maxBpsToSponsor,
             maxUserSlippageBps,
+            10800, // deadlineOffset (3 hours)
             HyperCoreLib.CORE_SPOT_DEX_ID,
             uint8(AccountCreationMode.Standard),
             uint8(SponsoredExecutionModeInterface.ExecutionMode.DirectToCore),
@@ -131,6 +133,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
             1000,
             400,
             400,
+            10800, // deadlineOffset (3 hours)
             HyperCoreLib.CORE_SPOT_DEX_ID,
             uint8(AccountCreationMode.Standard),
             executionMode,
@@ -158,6 +161,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
     ) external {
         require(executionMode <= 2, "Invalid executionMode");
         require(accountCreationMode <= 1, "Invalid accountCreationMode");
+        require(deadlineOffset > 0, "deadlineOffset must be > 0");
 
         _execute(
             amount,
@@ -170,6 +174,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
             minFinalityThreshold,
             maxBpsToSponsor,
             maxUserSlippageBps,
+            deadlineOffset,
             destinationDex,
             accountCreationMode,
             executionMode,
@@ -188,6 +193,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
         uint32 minFinalityThreshold,
         uint256 maxBpsToSponsor,
         uint256 maxUserSlippageBps,
+        uint256 deadlineOffset,
         uint32 destinationDex,
         uint8 accountCreationMode,
         uint8 executionMode,
@@ -217,7 +223,7 @@ contract CreateSponsoredDeposit is DeploymentUtils {
             maxFee: maxFee,
             minFinalityThreshold: minFinalityThreshold,
             nonce: keccak256(abi.encodePacked(block.timestamp, deployer, vm.getNonce(deployer))),
-            deadline: block.timestamp + 10800,
+            deadline: block.timestamp + deadlineOffset,
             maxBpsToSponsor: maxBpsToSponsor,
             maxUserSlippageBps: maxUserSlippageBps,
             finalRecipient: finalRecipient.toBytes32(),
