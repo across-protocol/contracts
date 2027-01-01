@@ -87,6 +87,7 @@ cache_path = "cache-foundry-local"
 out = "out-local"
 
 # Counterfactual profile. Strips metadata hash so CREATE2 addresses are stable across commits.
+# Also used to deploy MulticallHandler.
 # Run with `FOUNDRY_PROFILE=counterfactual forge script ...`
 [profile.counterfactual]
 src = "contracts/periphery/counterfactual"
