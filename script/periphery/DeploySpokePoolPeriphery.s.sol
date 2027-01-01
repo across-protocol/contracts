@@ -22,7 +22,7 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 // (e.g. zkSync) deploy through the CREATE2 factory like any other chain. Deployments use CREATE2 with a fixed
 // salt, so re-runs skip already-deployed chains, and addresses match across chains that share a permit2
 // address (zkSync's permit2 differs, so its periphery address does too). A chain with its own permit2 needs an
-// entry under its chain ID in expected-create2-addresses.json and in scripts/checkCreate2Addresses.sh.
+// entry under its chain ID in expected-create2-addresses.json.
 //
 // Forge logs broadcasts under the entrypoint's name: run.json / run-latest.json for run(), runOn.json /
 // runOn-latest.json for runOn(string). Run `yarn extract-addresses` after every broadcast. After run(), first

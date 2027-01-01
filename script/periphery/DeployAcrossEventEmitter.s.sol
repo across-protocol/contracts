@@ -12,7 +12,7 @@ import { Constants } from "../utils/Constants.sol";
 // 2. FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeployAcrossEventEmitter.s.sol:DeployAcrossEventEmitter --rpc-url $NODE_URL_1 -vvvv
 // 3. Verify the above works in simulation mode.
 // 4. Deploy on mainnet by adding --broadcast --verify flags.
-// 5. FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeployAcrossEventEmitter.s.sol:DeployAcrossEventEmitter --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
+// 5. FOUNDRY_PROFILE=counterfactual FOUNDRY_SRC=contracts forge script script/periphery/DeployAcrossEventEmitter.s.sol:DeployAcrossEventEmitter --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
 contract DeployAcrossEventEmitter is Script, Test, Constants {
     bytes32 internal constant SALT = bytes32(uint256(0x1234));
 

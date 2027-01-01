@@ -47,6 +47,7 @@ contract DeployCounterfactualDepositSpokePool is CounterfactualConfig {
         vm.startBroadcast(deployerPrivateKey);
         address deployed = _deployCreate2(salt, creationCode);
         vm.stopBroadcast();
+        if (!isTron) checkCreate2Address(implName, deployed);
 
         console.log("%s deployed to:", implName);
         console.log(" ", deployed);
