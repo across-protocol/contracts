@@ -17,14 +17,14 @@ contract Constants is Script {
         file = vm.readFile("generated/constants.json");
     }
 
-    /// @dev Fails if this init code would not land on the address recorded for this chain. zksolc output is not recorded.
-    function checkCreate2Address(string memory name, bytes32 salt, bytes memory initCode) internal view {
+    /// @dev Fails if a CREATE2 address differs from the one recorded for this chain. zksolc output is not recorded.
+    function checkCreate2Address(string memory name, address actual) internal view {
         if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) == keccak256("zksync")) return;
         string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
         string memory key = string.concat(".", name, ".", vm.toString(block.chainid));
         if (!vm.keyExists(expected, key)) key = string.concat(".", name, ".default");
         vm.assertEq(
-            vm.computeCreate2Address(salt, keccak256(initCode)),
+            actual,
             vm.parseJsonAddress(expected, key),
             string.concat(
                 name,

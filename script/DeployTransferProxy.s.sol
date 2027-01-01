@@ -18,13 +18,14 @@ contract DeployTransferProxy is Script, Test, Constants {
     bytes32 internal constant SALT = bytes32(uint256(0x1234));
 
     /// @notice Checks the address this build would deploy to. Needs no key or RPC.
-    function check() public view {
-        checkCreate2Address("TransferProxy", SALT, type(TransferProxy).creationCode);
+    function check() external view {
+        checkCreate2Address(
+            "TransferProxy",
+            vm.computeCreate2Address(SALT, keccak256(type(TransferProxy).creationCode))
+        );
     }
 
     function run() external {
-        check();
-
         string memory deployerMnemonic = vm.envString("MNEMONIC");
         uint256 deployerPrivateKey = vm.deriveKey(deployerMnemonic, 0);
 
@@ -36,5 +37,7 @@ contract DeployTransferProxy is Script, Test, Constants {
         console.log("TransferProxy deployed to:", address(transferProxy));
 
         vm.stopBroadcast();
+
+        checkCreate2Address("TransferProxy", address(transferProxy));
     }
 }

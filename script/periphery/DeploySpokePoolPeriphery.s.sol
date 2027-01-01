@@ -37,9 +37,9 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
     ) internal view virtual returns (string memory name, bytes32 salt, bytes memory initCode);
 
     /// @notice Checks the current chain's address against the recorded one without deploying.
-    function check() public view {
+    function check() external view {
         (string memory name, bytes32 salt, bytes memory initCode) = _deployment(getPermit2(block.chainid));
-        checkCreate2Address(name, salt, initCode);
+        checkCreate2Address(name, _predictCreate2(salt, initCode));
     }
 
     /// @dev Deploys to the currently selected fork; called with an active broadcast.
@@ -48,6 +48,7 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
         address deployed = _deployCreate2(salt, initCode);
         console.log("Permit2:", permit2);
         console.log("%s deployed to:", name, deployed);
+        checkCreate2Address(name, deployed);
     }
 
     /// @notice Deploys to every supported mainnet chain (see chain selection notes above).
@@ -86,7 +87,6 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
             return;
         }
 
-        check();
         vm.startBroadcast(vm.deriveKey(vm.envString("MNEMONIC"), 0));
         _deploy(getPermit2(chainId));
         vm.stopBroadcast();

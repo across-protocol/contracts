@@ -19,16 +19,14 @@ contract DeployMulticallHandler is Script, Test, Constants {
     bytes32 internal constant SALT = bytes32(uint256(0x12345678));
 
     /// @notice Checks the address this build would deploy to on the current chain. Needs no key or RPC.
-    function check() public view {
+    function check() external view {
         bytes memory initCode = block.chainid == getChainId("TEMPO")
             ? type(TempoMulticallHandler).creationCode
             : type(MulticallHandler).creationCode;
-        checkCreate2Address("MulticallHandler", SALT, initCode);
+        checkCreate2Address("MulticallHandler", vm.computeCreate2Address(SALT, keccak256(initCode)));
     }
 
     function run() external {
-        check();
-
         string memory deployerMnemonic = vm.envString("MNEMONIC");
         uint256 deployerPrivateKey = vm.deriveKey(deployerMnemonic, 0);
 
@@ -47,5 +45,7 @@ contract DeployMulticallHandler is Script, Test, Constants {
         console.log("Multicall handler deployed to:", address(multicallHandler));
 
         vm.stopBroadcast();
+
+        checkCreate2Address("MulticallHandler", address(multicallHandler));
     }
 }

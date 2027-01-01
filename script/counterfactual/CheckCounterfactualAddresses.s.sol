@@ -36,6 +36,6 @@ contract CheckCounterfactualAddresses is CounterfactualConfig {
     }
 
     function _check(string memory name, bytes memory initCode) private {
-        checkCreate2Address(name, _deploySalt(), initCode);
+        checkCreate2Address(name, _predictCreate2(_deploySalt(), initCode));
     }
 }
