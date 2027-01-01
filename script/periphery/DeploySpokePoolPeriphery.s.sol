@@ -12,7 +12,7 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 //    entry for every target chain (e.g. NODE_URL_10 for Optimism), matching the repo-wide convention.
 // 2. Simulate deployment to all chains with a single command (--rpc-url only sets the starting context;
 //    the script forks every target chain itself):
-//    forge script script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --rpc-url $NODE_URL_1 -vvvv
+//    FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --rpc-url $NODE_URL_1 -vvvv
 // 3. Verify the above works in simulation mode, then deploy by adding --broadcast --slow --verify flags.
 // 4. To deploy to specific chains only, add: --sig "runOn(string)" "1,10,42161"
 //
@@ -21,7 +21,8 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 // permit2 entry, NODE_URL, or the deterministic CREATE2 factory. ZK-stack chains with the EVM interpreter
 // (e.g. zkSync) deploy through the CREATE2 factory like any other chain. Deployments use CREATE2 with a fixed
 // salt, so re-runs skip already-deployed chains, and addresses match across chains that share a permit2
-// address (zkSync's permit2 differs, so its periphery address does too).
+// address (zkSync's permit2 differs, so its periphery address does too). A chain with its own permit2 needs an
+// entry under its chain ID in expected-create2-addresses.json.
 //
 // Forge logs broadcasts under the entrypoint's name: run.json / run-latest.json for run(), runOn.json /
 // runOn-latest.json for runOn(string). Run `yarn extract-addresses` after every broadcast. After run(), first
@@ -31,8 +32,25 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 // broadcast/<Script>.s.sol/<chainId>/run-latest.json. Commit those along with deployed-addresses.*: forge
 // overwrites the runOn logs on every rerun, so the per-chain files are the record.
 abstract contract MultichainPeripheryDeployer is DeploymentUtils {
+    /// @dev Name, CREATE2 salt and init code of the contract to deploy on the current chain.
+    function _deployment(
+        address permit2
+    ) internal view virtual returns (string memory name, bytes32 salt, bytes memory initCode);
+
+    /// @notice Checks the current chain's address against the recorded one without deploying.
+    function check() external view {
+        (string memory name, bytes32 salt, bytes memory initCode) = _deployment(getPermit2(block.chainid));
+        checkCreate2Address(name, _predictCreate2(salt, initCode));
+    }
+
     /// @dev Deploys to the currently selected fork; called with an active broadcast.
-    function _deploy(address permit2) internal virtual;
+    function _deploy(address permit2) internal {
+        (string memory name, bytes32 salt, bytes memory initCode) = _deployment(permit2);
+        address deployed = _deployCreate2(salt, initCode);
+        console.log("Permit2:", permit2);
+        console.log("%s deployed to:", name, deployed);
+        checkCreate2Address(name, deployed);
+    }
 
     /// @notice Deploys to every supported mainnet chain (see chain selection notes above).
     function run() external {
@@ -94,32 +112,24 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
 }
 
 contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
-    function _deploy(address permit2) internal override {
-        address multicall3 = getMulticall3();
+    function _deployment(address permit2) internal view override returns (string memory, bytes32, bytes memory) {
         // Tempo gets the variant whose swap proxy refuses the TIP-403 registry as an exchange.
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SpokePoolPeriphery).creationCode
             : type(SpokePoolPeriphery).creationCode;
-        address periphery = _deployCreate2(
+        return (
+            "SpokePoolPeriphery",
             bytes32(uint256(0x1236)),
-            abi.encodePacked(creationCode, abi.encode(permit2, multicall3))
+            abi.encodePacked(creationCode, abi.encode(permit2, getMulticall3()))
         );
-        console.log("Permit2:", permit2);
-        console.log("Multicall3:", multicall3);
-        console.log("Spoke pool periphery deployed to:", periphery);
     }
 }
 
 contract DeploySwapProxy is MultichainPeripheryDeployer {
-    function _deploy(address permit2) internal override {
+    function _deployment(address permit2) internal view override returns (string memory, bytes32, bytes memory) {
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SwapProxy).creationCode
             : type(SwapProxy).creationCode;
-        address swapProxy = _deployCreate2(
-            bytes32(uint256(0x1235)),
-            abi.encodePacked(creationCode, abi.encode(permit2))
-        );
-        console.log("Permit2:", permit2);
-        console.log("Swap proxy deployed to:", swapProxy);
+        return ("SwapProxy", bytes32(uint256(0x1235)), abi.encodePacked(creationCode, abi.encode(permit2)));
     }
 }

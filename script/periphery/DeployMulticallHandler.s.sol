@@ -23,7 +23,7 @@ contract DeployMulticallHandler is Script, Test, Constants {
         bytes memory initCode = block.chainid == getChainId("TEMPO")
             ? type(TempoMulticallHandler).creationCode
             : type(MulticallHandler).creationCode;
-        _checkAddress(vm.computeCreate2Address(SALT, keccak256(initCode)));
+        checkCreate2Address("MulticallHandler", vm.computeCreate2Address(SALT, keccak256(initCode)));
     }
 
     function run() external {
@@ -46,20 +46,6 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         vm.stopBroadcast();
 
-        _checkAddress(address(multicallHandler));
-    }
-
-    function _checkAddress(address actual) private view {
-        // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
-        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) == keccak256("zksync")) return;
-
-        string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
-        string memory key = string.concat(".MulticallHandler.", vm.toString(block.chainid));
-        if (!vm.keyExists(expected, key)) key = ".MulticallHandler.default";
-        vm.assertEq(
-            actual,
-            vm.parseJsonAddress(expected, key),
-            "Address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
-        );
+        checkCreate2Address("MulticallHandler", address(multicallHandler));
     }
 }

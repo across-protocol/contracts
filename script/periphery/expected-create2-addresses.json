@@ -2,5 +2,21 @@
   "MulticallHandler": {
     "default": "0x28d3c7bAaE87CE7650E85047cC57574059A99cE7",
     "4217": "0xBDc2f94976e7046cedbA77b36341C8aD3f933a88"
+  },
+  "TransferProxy": {
+    "default": "0xD0E5fa826B523c633663D5d1e6a86b6D5153b9B3"
+  },
+  "AcrossEventEmitter": {
+    "default": "0x29CAa8B556f7766D93Da414D0c0022D682d3a004"
+  },
+  "SpokePoolPeriphery": {
+    "default": "0xB69F8734F9345166a63Bd49175b9666a8660335f",
+    "4217": "0x568b0a1529979cc24C8673DfE2B08fB0c964B114",
+    "324": "0x64C2bBb38C6B8eAFb0238AAA5769AcC8B5EEe89d"
+  },
+  "SwapProxy": {
+    "default": "0x4a54E8F79F6e5732b045d0b10A6f098c44f35066",
+    "4217": "0x8BF687A2c4D72021E54b2150aC3b9A18BB3a8e3A",
+    "324": "0x1560f405F7bE81d115947420528F30f558631fb1"
   }
 }
