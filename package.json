@@ -47,6 +47,7 @@
     "lint-js": "yarn eslint . && yarn prettier --list-different \"**/*.{js,ts}\"",
     "lint-rust": "cargo +nightly fmt --all -- --check && cargo clippy",
     "format-contracts": "prettier --write \"contracts/**/*.sol\" \"script/**/*.sol\"",
+    "check-multicall-handler-address": "export FOUNDRY_PROFILE=counterfactual && forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --sig 'check()' && forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --sig 'check()' --chain-id 4217",
     "check-format-contracts": "prettier --check \"contracts/**/*.sol\" \"script/**/*.sol\"",
     "lint-fix": "yarn eslint --fix . && yarn prettier --write \"**/*.{js,ts}\" ./programs/**/*.rs \"./contracts/**/*.sol\" && cargo +nightly fmt  --all && cargo clippy",
     "clean": "rm -rf node_modules dist cache-foundry out zkout svm/idl evm",
