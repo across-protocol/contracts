@@ -36,6 +36,10 @@ contract HyperCoreLibWrapper {
         return HyperCoreLib.tryToSystemAddress(erc20CoreIndex);
     }
 
+    function isSystemAddress(address account) external pure returns (bool) {
+        return HyperCoreLib.isSystemAddress(account);
+    }
+
     function isCoreAmountSafeToBridge(
         uint64 erc20CoreIndex,
         uint64 coreAmount,
@@ -302,6 +306,37 @@ contract HyperCoreLibTest is HyperCoreMockHelper {
         (systemAddress, bridgeable) = wrapper.tryToSystemAddress(HyperCoreLib.HYPE_CORE_INDEX_TESTNET);
         assertEq(systemAddress, HyperCoreLib.HYPE_SYSTEM_ADDRESS);
         assertTrue(bridgeable);
+    }
+
+    // ============ isSystemAddress ============
+
+    // Structural only: every id `tryToSystemAddress` can derive an address for matches, linked or not — no
+    // tokenInfo mock is set here
+    function testIsSystemAddress_MatchesEveryDerivedAddress(uint64 erc20CoreIndex) public view {
+        assertTrue(
+            wrapper.isSystemAddress(address(uint160(HyperCoreLib.BASE_ASSET_BRIDGE_ADDRESS_UINT256 + erc20CoreIndex)))
+        );
+    }
+
+    // HYPE's fixed address doesn't share the asset bridge prefix, so it is matched on its own
+    function testIsSystemAddress_MatchesTheHypeSystemAddress() public view {
+        assertTrue(wrapper.isSystemAddress(HyperCoreLib.HYPE_SYSTEM_ADDRESS));
+    }
+
+    function testIsSystemAddress_RejectsAddressesOutsideTheAssetBridgePrefix(address account) public view {
+        vm.assume(account != HyperCoreLib.HYPE_SYSTEM_ADDRESS);
+        vm.assume(uint160(account) >> 64 != HyperCoreLib.BASE_ASSET_BRIDGE_ADDRESS_UINT256 >> 64);
+        assertFalse(wrapper.isSystemAddress(account));
+    }
+
+    // One bit either side of the uint64 id range, plus the neighbouring fixed addresses
+    function testIsSystemAddress_RejectsNearMisses() public view {
+        assertFalse(wrapper.isSystemAddress(address(uint160(HyperCoreLib.BASE_ASSET_BRIDGE_ADDRESS_UINT256 - 1))));
+        assertFalse(
+            wrapper.isSystemAddress(address(uint160(HyperCoreLib.BASE_ASSET_BRIDGE_ADDRESS_UINT256 + (1 << 64))))
+        );
+        assertFalse(wrapper.isSystemAddress(HyperCoreLib.CORE_WRITER_PRECOMPILE_ADDRESS));
+        assertFalse(wrapper.isSystemAddress(address(0)));
     }
 
     // ============ isCoreAmountSafeToBridge ============
