@@ -329,6 +329,7 @@ This file contains the latest deployed smart contract addresses from the broadca
 | CounterfactualDeposit          | [0xD4FdB0930AE127721379D128d9896c88526371E2](https://robinhoodchain.blockscout.com/address/0xD4FdB0930AE127721379D128d9896c88526371E2) |
 | CounterfactualDepositFactory   | [0x9F62dcc4B939485911C4f9b24BdCa4324D6b97d1](https://robinhoodchain.blockscout.com/address/0x9F62dcc4B939485911C4f9b24BdCa4324D6b97d1) |
 | CounterfactualDepositSpokePool | [0xcD73a05979a1Ff8Ca444558BDA60E54161117EE2](https://robinhoodchain.blockscout.com/address/0xcD73a05979a1Ff8Ca444558BDA60E54161117EE2) |
+| MulticallHandler               | [0xa8aD2e87E2043711d8BeC77e8BC3E2683C0ab6BD](https://robinhoodchain.blockscout.com/address/0xa8aD2e87E2043711d8BeC77e8BC3E2683C0ab6BD) |
 | Safe                           | [0xd396CcB6770EAB84045c9Bce2939c478639E2A7F](https://robinhoodchain.blockscout.com/address/0xd396CcB6770EAB84045c9Bce2939c478639E2A7F) |
 | SP1Helios                      | [0x9b4A302A548c7e313c2b74C461db7b84d3074A84](https://robinhoodchain.blockscout.com/address/0x9b4A302A548c7e313c2b74C461db7b84d3074A84) |
 | SpokePool                      | [0xD29C85F15DF544bA632C9E25829fd29d767d7978](https://robinhoodchain.blockscout.com/address/0xD29C85F15DF544bA632C9E25829fd29d767d7978) |
