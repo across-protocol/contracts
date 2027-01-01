@@ -16,10 +16,6 @@ import { Constants } from "../utils/Constants.sol";
 // 5. FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
 
 contract DeployMulticallHandler is Script, Test, Constants {
-    // CREATE2 addresses under FOUNDRY_PROFILE=counterfactual. Update them when the bytecode changes on purpose.
-    address internal constant EXPECTED_HANDLER = 0x28d3c7bAaE87CE7650E85047cC57574059A99cE7;
-    address internal constant EXPECTED_TEMPO_HANDLER = 0xBDc2f94976e7046cedbA77b36341C8aD3f933a88;
-
     function run() external {
         string memory deployerMnemonic = vm.envString("MNEMONIC");
         uint256 deployerPrivateKey = vm.deriveKey(deployerMnemonic, 0);
@@ -44,9 +40,11 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
         if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) != keccak256("zksync")) {
+            // Update the JSON when the bytecode changes on purpose.
+            string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
             vm.assertEq(
                 address(multicallHandler),
-                isTempo ? EXPECTED_TEMPO_HANDLER : EXPECTED_HANDLER,
+                vm.parseJsonAddress(expected, isTempo ? ".TempoMulticallHandler" : ".MulticallHandler"),
                 "Unexpected address: set FOUNDRY_PROFILE=counterfactual and check dependencies"
             );
         }
