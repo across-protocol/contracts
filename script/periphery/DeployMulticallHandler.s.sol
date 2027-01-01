@@ -38,14 +38,6 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         vm.stopBroadcast();
 
-        // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
-        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) != keccak256("zksync")) {
-            string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
-            vm.assertEq(
-                address(multicallHandler),
-                vm.parseJsonAddress(expected, isTempo ? ".TempoMulticallHandler" : ".MulticallHandler"),
-                "Address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
-            );
-        }
+        checkCreate2Address(isTempo ? "TempoMulticallHandler" : "MulticallHandler", address(multicallHandler));
     }
 }

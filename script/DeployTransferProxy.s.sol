@@ -9,10 +9,10 @@ import { Constants } from "./utils/Constants.sol";
 
 // How to run:
 // 1. `source .env` where `.env` has MNEMONIC="x x x ... x" and ETHERSCAN_API_KEY="x" entries
-// 2. forge script script/DeployTransferProxy.s.sol:DeployTransferProxy --rpc-url $NODE_URL_1 -vvvv
+// 2. FOUNDRY_PROFILE=counterfactual forge script script/DeployTransferProxy.s.sol:DeployTransferProxy --rpc-url $NODE_URL_1 -vvvv
 // 3. Verify the above works in simulation mode.
 // 4. Deploy on mainnet by adding --broadcast --verify flags.
-// 5. forge script script/DeployTransferProxy.s.sol:DeployTransferProxy --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
+// 5. FOUNDRY_PROFILE=counterfactual forge script script/DeployTransferProxy.s.sol:DeployTransferProxy --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
 
 contract DeployTransferProxy is Script, Test, Constants {
     function run() external {
@@ -28,5 +28,7 @@ contract DeployTransferProxy is Script, Test, Constants {
         console.log("TransferProxy deployed to:", address(transferProxy));
 
         vm.stopBroadcast();
+
+        checkCreate2Address("TransferProxy", address(transferProxy));
     }
 }

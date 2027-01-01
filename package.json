@@ -48,6 +48,7 @@
     "lint-rust": "cargo +nightly fmt --all -- --check && cargo clippy",
     "format-contracts": "prettier --write \"contracts/**/*.sol\" \"script/**/*.sol\"",
     "check-multicall-handler-address": "export FOUNDRY_PROFILE=counterfactual MNEMONIC='test test test test test test test test test test test junk' && forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler && forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --chain-id 4217",
+    "check-create2-addresses": "./scripts/checkCreate2Addresses.sh",
     "check-format-contracts": "prettier --check \"contracts/**/*.sol\" \"script/**/*.sol\"",
     "lint-fix": "yarn eslint --fix . && yarn prettier --write \"**/*.{js,ts}\" ./programs/**/*.rs \"./contracts/**/*.sol\" && cargo +nightly fmt  --all && cargo clippy",
     "clean": "rm -rf node_modules dist cache-foundry out zkout svm/idl evm",

@@ -17,6 +17,20 @@ contract Constants is Script {
         file = vm.readFile("generated/constants.json");
     }
 
+    /// @dev Fails if a CREATE2 address differs from the recorded one. zksolc output is not recorded.
+    function checkCreate2Address(string memory name, address actual) internal view {
+        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) == keccak256("zksync")) return;
+        string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
+        vm.assertEq(
+            actual,
+            vm.parseJsonAddress(expected, string.concat(".", name)),
+            string.concat(
+                name,
+                " address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
+            )
+        );
+    }
+
     function getChainId(string memory chainName) public view returns (uint256) {
         return vm.parseJsonUint(file, string.concat(".CHAIN_IDs.", chainName));
     }

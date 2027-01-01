@@ -12,7 +12,7 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 //    entry for every target chain (e.g. NODE_URL_10 for Optimism), matching the repo-wide convention.
 // 2. Simulate deployment to all chains with a single command (--rpc-url only sets the starting context;
 //    the script forks every target chain itself):
-//    forge script script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --rpc-url $NODE_URL_1 -vvvv
+//    FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --rpc-url $NODE_URL_1 -vvvv
 // 3. Verify the above works in simulation mode, then deploy by adding --broadcast --slow --verify flags.
 // 4. To deploy to specific chains only, add: --sig "runOn(string)" "1,10,42161"
 //
@@ -33,6 +33,9 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 abstract contract MultichainPeripheryDeployer is DeploymentUtils {
     /// @dev Deploys to the currently selected fork; called with an active broadcast.
     function _deploy(address permit2) internal virtual;
+
+    /// @notice Checks the standard and Tempo variants, built with mainnet's permit2, against the recorded addresses.
+    function check() public view virtual;
 
     /// @notice Deploys to every supported mainnet chain (see chain selection notes above).
     function run() external {
@@ -70,6 +73,7 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
             return;
         }
 
+        check();
         vm.startBroadcast(vm.deriveKey(vm.envString("MNEMONIC"), 0));
         _deploy(getPermit2(chainId));
         vm.stopBroadcast();
@@ -94,16 +98,27 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
 }
 
 contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
+    bytes32 internal constant SALT = bytes32(uint256(0x1236));
+
+    function check() public view override {
+        bytes memory args = abi.encode(getPermit2(getChainId("MAINNET")), getMulticall3());
+        checkCreate2Address(
+            "SpokePoolPeriphery",
+            _predictCreate2(SALT, abi.encodePacked(type(SpokePoolPeriphery).creationCode, args))
+        );
+        checkCreate2Address(
+            "Tempo_SpokePoolPeriphery",
+            _predictCreate2(SALT, abi.encodePacked(type(Tempo_SpokePoolPeriphery).creationCode, args))
+        );
+    }
+
     function _deploy(address permit2) internal override {
         address multicall3 = getMulticall3();
         // Tempo gets the variant whose swap proxy refuses the TIP-403 registry as an exchange.
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SpokePoolPeriphery).creationCode
             : type(SpokePoolPeriphery).creationCode;
-        address periphery = _deployCreate2(
-            bytes32(uint256(0x1236)),
-            abi.encodePacked(creationCode, abi.encode(permit2, multicall3))
-        );
+        address periphery = _deployCreate2(SALT, abi.encodePacked(creationCode, abi.encode(permit2, multicall3)));
         console.log("Permit2:", permit2);
         console.log("Multicall3:", multicall3);
         console.log("Spoke pool periphery deployed to:", periphery);
@@ -111,14 +126,22 @@ contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
 }
 
 contract DeploySwapProxy is MultichainPeripheryDeployer {
+    bytes32 internal constant SALT = bytes32(uint256(0x1235));
+
+    function check() public view override {
+        bytes memory args = abi.encode(getPermit2(getChainId("MAINNET")));
+        checkCreate2Address("SwapProxy", _predictCreate2(SALT, abi.encodePacked(type(SwapProxy).creationCode, args)));
+        checkCreate2Address(
+            "Tempo_SwapProxy",
+            _predictCreate2(SALT, abi.encodePacked(type(Tempo_SwapProxy).creationCode, args))
+        );
+    }
+
     function _deploy(address permit2) internal override {
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SwapProxy).creationCode
             : type(SwapProxy).creationCode;
-        address swapProxy = _deployCreate2(
-            bytes32(uint256(0x1235)),
-            abi.encodePacked(creationCode, abi.encode(permit2))
-        );
+        address swapProxy = _deployCreate2(SALT, abi.encodePacked(creationCode, abi.encode(permit2)));
         console.log("Permit2:", permit2);
         console.log("Swap proxy deployed to:", swapProxy);
     }

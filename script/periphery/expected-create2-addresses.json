@@ -1,4 +1,19 @@
 {
   "MulticallHandler": "0x28d3c7bAaE87CE7650E85047cC57574059A99cE7",
-  "TempoMulticallHandler": "0xBDc2f94976e7046cedbA77b36341C8aD3f933a88"
+  "TempoMulticallHandler": "0xBDc2f94976e7046cedbA77b36341C8aD3f933a88",
+  "TransferProxy": "0xD0E5fa826B523c633663D5d1e6a86b6D5153b9B3",
+  "AcrossEventEmitter": "0x29CAa8B556f7766D93Da414D0c0022D682d3a004",
+  "SpokePoolPeriphery": "0xB69F8734F9345166a63Bd49175b9666a8660335f",
+  "Tempo_SpokePoolPeriphery": "0x568b0a1529979cc24C8673DfE2B08fB0c964B114",
+  "SwapProxy": "0x4a54E8F79F6e5732b045d0b10A6f098c44f35066",
+  "Tempo_SwapProxy": "0x8BF687A2c4D72021E54b2150aC3b9A18BB3a8e3A",
+  "CounterfactualBeacon": "0xB7eBaD46Ae4Ccbd0d9676ee1A34Ceb0136388133",
+  "CounterfactualDeposit": "0xD4FdB0930AE127721379D128d9896c88526371E2",
+  "CounterfactualDepositFactory": "0x9F62dcc4B939485911C4f9b24BdCa4324D6b97d1",
+  "AdminWithdrawManager": "0x5adAbDE1b6AeDF8F768F782fFf1B1Cc396416f00",
+  "WithdrawImplementation": "0x4eCffb4A23e26aE937Bd9185969c8bb71073fBb9",
+  "CounterfactualDepositSpokePool": "0xcD73a05979a1Ff8Ca444558BDA60E54161117EE2",
+  "CounterfactualDepositCCTP": "0x26cc007E3d658719F8A44B6109cE6341EB0010cD",
+  "CounterfactualDepositOFT": "0x9966fD5432ba1D085D23D4cda8fd6188d796D722",
+  "CounterfactualDepositVanillaCCTP": "0x7c91B9D7A20135C597D2c394C9Aaf7667f39272E"
 }
