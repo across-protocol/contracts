@@ -39,7 +39,7 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
     /// @notice Checks the current chain's address against the recorded one without deploying.
     function check() public view {
         (string memory name, bytes32 salt, bytes memory initCode) = _deployment(getPermit2(block.chainid));
-        checkCreate2Address(name, _predictCreate2(salt, initCode));
+        checkCreate2Address(name, salt, initCode);
     }
 
     /// @dev Deploys to the currently selected fork; called with an active broadcast.

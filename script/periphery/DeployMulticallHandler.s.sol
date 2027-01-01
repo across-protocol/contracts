@@ -16,7 +16,19 @@ import { Constants } from "../utils/Constants.sol";
 // 5. FOUNDRY_PROFILE=counterfactual forge script script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --rpc-url $NODE_URL_1 --broadcast --verify -vvvv
 
 contract DeployMulticallHandler is Script, Test, Constants {
+    bytes32 internal constant SALT = bytes32(uint256(0x12345678));
+
+    /// @notice Checks the address this build would deploy to on the current chain. Needs no key or RPC.
+    function check() public view {
+        bytes memory initCode = block.chainid == getChainId("TEMPO")
+            ? type(TempoMulticallHandler).creationCode
+            : type(MulticallHandler).creationCode;
+        checkCreate2Address("MulticallHandler", SALT, initCode);
+    }
+
     function run() external {
+        check();
+
         string memory deployerMnemonic = vm.envString("MNEMONIC");
         uint256 deployerPrivateKey = vm.deriveKey(deployerMnemonic, 0);
 
@@ -25,18 +37,15 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         vm.startBroadcast(deployerPrivateKey);
 
-        bytes32 salt = bytes32(uint256(0x12345678));
         // Tempo gets the variant that blocks the TIP-403 registry as a call target (see TempoMulticallHandler).
         MulticallHandler multicallHandler = chainId == getChainId("TEMPO")
-            ? new TempoMulticallHandler{ salt: salt }()
-            : new MulticallHandler{ salt: salt }();
+            ? new TempoMulticallHandler{ salt: SALT }()
+            : new MulticallHandler{ salt: SALT }();
 
         // Log the deployed addresses
         console.log("Chain ID:", chainId);
         console.log("Multicall handler deployed to:", address(multicallHandler));
 
         vm.stopBroadcast();
-
-        checkCreate2Address("MulticallHandler", address(multicallHandler));
     }
 }

@@ -18,8 +18,8 @@ contract CheckCounterfactualAddresses is CounterfactualConfig {
 
     function run() external {
         address proxy = _predictBeaconProxy(DEPLOYER);
-        checkCreate2Address("CounterfactualBeacon", proxy);
-        checkCreate2Address("CounterfactualDeposit", _predictDispatcher(proxy));
+        _check("CounterfactualBeacon", _beaconProxyInitCode(DEPLOYER));
+        _check("CounterfactualDeposit", _dispatcherInitCode(proxy));
         _check(
             "CounterfactualDepositFactory",
             abi.encodePacked(type(CounterfactualDepositFactory).creationCode, abi.encode(proxy))
@@ -36,6 +36,6 @@ contract CheckCounterfactualAddresses is CounterfactualConfig {
     }
 
     function _check(string memory name, bytes memory initCode) private {
-        checkCreate2Address(name, _predictCreate2(_deploySalt(), initCode));
+        checkCreate2Address(name, _deploySalt(), initCode);
     }
 }
