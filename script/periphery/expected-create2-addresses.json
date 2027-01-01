@@ -1,4 +1,6 @@
 {
-  "MulticallHandler": "0x28d3c7bAaE87CE7650E85047cC57574059A99cE7",
-  "TempoMulticallHandler": "0xBDc2f94976e7046cedbA77b36341C8aD3f933a88"
+  "MulticallHandler": {
+    "default": "0x28d3c7bAaE87CE7650E85047cC57574059A99cE7",
+    "4217": "0xBDc2f94976e7046cedbA77b36341C8aD3f933a88"
+  }
 }

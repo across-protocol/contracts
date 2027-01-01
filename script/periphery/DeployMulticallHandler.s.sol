@@ -27,8 +27,7 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         bytes32 salt = bytes32(uint256(0x12345678));
         // Tempo gets the variant that blocks the TIP-403 registry as a call target (see TempoMulticallHandler).
-        bool isTempo = chainId == getChainId("TEMPO");
-        MulticallHandler multicallHandler = isTempo
+        MulticallHandler multicallHandler = chainId == getChainId("TEMPO")
             ? new TempoMulticallHandler{ salt: salt }()
             : new MulticallHandler{ salt: salt }();
 
@@ -41,9 +40,11 @@ contract DeployMulticallHandler is Script, Test, Constants {
         // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
         if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) != keccak256("zksync")) {
             string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
+            string memory key = string.concat(".MulticallHandler.", vm.toString(chainId));
+            if (!vm.keyExists(expected, key)) key = ".MulticallHandler.default";
             vm.assertEq(
                 address(multicallHandler),
-                vm.parseJsonAddress(expected, isTempo ? ".TempoMulticallHandler" : ".MulticallHandler"),
+                vm.parseJsonAddress(expected, key),
                 "Address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
             );
         }
