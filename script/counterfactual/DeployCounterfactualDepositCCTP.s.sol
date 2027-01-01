@@ -31,6 +31,7 @@ contract DeployCounterfactualDepositCCTP is CounterfactualConfig {
         vm.startBroadcast(deployerPrivateKey);
         address deployed = _deployCreate2(salt, initCode);
         vm.stopBroadcast();
+        checkCreate2Address("CounterfactualDepositCCTP", deployed);
 
         console.log("CounterfactualDepositCCTP deployed to:", deployed);
     }
