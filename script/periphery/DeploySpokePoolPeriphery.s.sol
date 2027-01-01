@@ -31,11 +31,24 @@ import { DeploymentUtils } from "../utils/DeploymentUtils.sol";
 // broadcast/<Script>.s.sol/<chainId>/run-latest.json. Commit those along with deployed-addresses.*: forge
 // overwrites the runOn logs on every rerun, so the per-chain files are the record.
 abstract contract MultichainPeripheryDeployer is DeploymentUtils {
-    /// @dev Deploys to the currently selected fork; called with an active broadcast.
-    function _deploy(address permit2) internal virtual;
+    /// @dev Name, CREATE2 salt and init code of the contract to deploy on the current chain.
+    function _deployment(
+        address permit2
+    ) internal view virtual returns (string memory name, bytes32 salt, bytes memory initCode);
 
-    /// @notice Checks the standard and Tempo variants, built with mainnet's permit2, against the recorded addresses.
-    function check() public view virtual;
+    /// @notice Checks the current chain's address against the recorded one without deploying.
+    function check() public view {
+        (string memory name, bytes32 salt, bytes memory initCode) = _deployment(getPermit2(block.chainid));
+        checkCreate2Address(name, _predictCreate2(salt, initCode));
+    }
+
+    /// @dev Deploys to the currently selected fork; called with an active broadcast.
+    function _deploy(address permit2) internal {
+        (string memory name, bytes32 salt, bytes memory initCode) = _deployment(permit2);
+        address deployed = _deployCreate2(salt, initCode);
+        console.log("Permit2:", permit2);
+        console.log("%s deployed to:", name, deployed);
+    }
 
     /// @notice Deploys to every supported mainnet chain (see chain selection notes above).
     function run() external {
@@ -98,51 +111,24 @@ abstract contract MultichainPeripheryDeployer is DeploymentUtils {
 }
 
 contract DeploySpokePoolPeriphery is MultichainPeripheryDeployer {
-    bytes32 internal constant SALT = bytes32(uint256(0x1236));
-
-    function check() public view override {
-        bytes memory args = abi.encode(getPermit2(getChainId("MAINNET")), getMulticall3());
-        checkCreate2Address(
-            "SpokePoolPeriphery",
-            _predictCreate2(SALT, abi.encodePacked(type(SpokePoolPeriphery).creationCode, args))
-        );
-        checkCreate2Address(
-            "Tempo_SpokePoolPeriphery",
-            _predictCreate2(SALT, abi.encodePacked(type(Tempo_SpokePoolPeriphery).creationCode, args))
-        );
-    }
-
-    function _deploy(address permit2) internal override {
-        address multicall3 = getMulticall3();
+    function _deployment(address permit2) internal view override returns (string memory, bytes32, bytes memory) {
         // Tempo gets the variant whose swap proxy refuses the TIP-403 registry as an exchange.
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SpokePoolPeriphery).creationCode
             : type(SpokePoolPeriphery).creationCode;
-        address periphery = _deployCreate2(SALT, abi.encodePacked(creationCode, abi.encode(permit2, multicall3)));
-        console.log("Permit2:", permit2);
-        console.log("Multicall3:", multicall3);
-        console.log("Spoke pool periphery deployed to:", periphery);
+        return (
+            "SpokePoolPeriphery",
+            bytes32(uint256(0x1236)),
+            abi.encodePacked(creationCode, abi.encode(permit2, getMulticall3()))
+        );
     }
 }
 
 contract DeploySwapProxy is MultichainPeripheryDeployer {
-    bytes32 internal constant SALT = bytes32(uint256(0x1235));
-
-    function check() public view override {
-        bytes memory args = abi.encode(getPermit2(getChainId("MAINNET")));
-        checkCreate2Address("SwapProxy", _predictCreate2(SALT, abi.encodePacked(type(SwapProxy).creationCode, args)));
-        checkCreate2Address(
-            "Tempo_SwapProxy",
-            _predictCreate2(SALT, abi.encodePacked(type(Tempo_SwapProxy).creationCode, args))
-        );
-    }
-
-    function _deploy(address permit2) internal override {
+    function _deployment(address permit2) internal view override returns (string memory, bytes32, bytes memory) {
         bytes memory creationCode = block.chainid == getChainId("TEMPO")
             ? type(Tempo_SwapProxy).creationCode
             : type(SwapProxy).creationCode;
-        address swapProxy = _deployCreate2(SALT, abi.encodePacked(creationCode, abi.encode(permit2)));
-        console.log("Permit2:", permit2);
-        console.log("Swap proxy deployed to:", swapProxy);
+        return ("SwapProxy", bytes32(uint256(0x1235)), abi.encodePacked(creationCode, abi.encode(permit2)));
     }
 }

@@ -19,8 +19,10 @@ check() {
 check script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler
 check script/periphery/DeployMulticallHandler.s.sol:DeployMulticallHandler --chain-id 4217
 check script/periphery/DeployAcrossEventEmitter.s.sol:DeployAcrossEventEmitter
-check script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --sig "check()" --chain-id 1
-check script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySwapProxy --sig "check()" --chain-id 1
+for chain in 1 324 4217; do
+    check script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySpokePoolPeriphery --sig "check()" --chain-id $chain
+    check script/periphery/DeploySpokePoolPeriphery.s.sol:DeploySwapProxy --sig "check()" --chain-id $chain
+done
 check script/DeployTransferProxy.s.sol:DeployTransferProxy
 check script/counterfactual/CheckCounterfactualAddresses.s.sol:CheckCounterfactualAddresses --chain-id 1
 

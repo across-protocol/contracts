@@ -27,8 +27,7 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         bytes32 salt = bytes32(uint256(0x12345678));
         // Tempo gets the variant that blocks the TIP-403 registry as a call target (see TempoMulticallHandler).
-        bool isTempo = chainId == getChainId("TEMPO");
-        MulticallHandler multicallHandler = isTempo
+        MulticallHandler multicallHandler = chainId == getChainId("TEMPO")
             ? new TempoMulticallHandler{ salt: salt }()
             : new MulticallHandler{ salt: salt }();
 
@@ -38,6 +37,6 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         vm.stopBroadcast();
 
-        checkCreate2Address(isTempo ? "TempoMulticallHandler" : "MulticallHandler", address(multicallHandler));
+        checkCreate2Address("MulticallHandler", address(multicallHandler));
     }
 }
