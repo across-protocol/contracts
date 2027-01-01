@@ -31,7 +31,6 @@ contract DeployCounterfactualDepositOFT is CounterfactualConfig {
         vm.startBroadcast(deployerPrivateKey);
         address deployed = _deployCreate2(salt, initCode);
         vm.stopBroadcast();
-        checkCreate2Address("CounterfactualDepositOFT", deployed);
 
         console.log("CounterfactualDepositOFT deployed to:", deployed);
     }
