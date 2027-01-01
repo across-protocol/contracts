@@ -26,6 +26,7 @@ contract DeployWithdrawImplementation is CounterfactualConfig {
         vm.startBroadcast(deployerPrivateKey);
         address deployed = _deployCreate2(salt, initCode);
         vm.stopBroadcast();
+        checkCreate2Address("WithdrawImplementation", deployed);
 
         console.log("WithdrawImplementation deployed to:", deployed);
     }
