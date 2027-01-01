@@ -19,26 +19,14 @@ contract DeployMulticallHandler is Script, Test, Constants {
     bytes32 internal constant SALT = bytes32(uint256(0x12345678));
 
     /// @notice Checks the address this build would deploy to on the current chain. Needs no key or RPC.
-    function check() public view {
-        // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
-        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) == keccak256("zksync")) return;
-
+    function check() external view {
         bytes memory initCode = block.chainid == getChainId("TEMPO")
             ? type(TempoMulticallHandler).creationCode
             : type(MulticallHandler).creationCode;
-        string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
-        string memory key = string.concat(".MulticallHandler.", vm.toString(block.chainid));
-        if (!vm.keyExists(expected, key)) key = ".MulticallHandler.default";
-        vm.assertEq(
-            vm.computeCreate2Address(SALT, keccak256(initCode)),
-            vm.parseJsonAddress(expected, key),
-            "Address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
-        );
+        _checkAddress(vm.computeCreate2Address(SALT, keccak256(initCode)));
     }
 
     function run() external {
-        check();
-
         string memory deployerMnemonic = vm.envString("MNEMONIC");
         uint256 deployerPrivateKey = vm.deriveKey(deployerMnemonic, 0);
 
@@ -57,5 +45,21 @@ contract DeployMulticallHandler is Script, Test, Constants {
         console.log("Multicall handler deployed to:", address(multicallHandler));
 
         vm.stopBroadcast();
+
+        _checkAddress(address(multicallHandler));
+    }
+
+    function _checkAddress(address actual) private view {
+        // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
+        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) == keccak256("zksync")) return;
+
+        string memory expected = vm.readFile("script/periphery/expected-create2-addresses.json");
+        string memory key = string.concat(".MulticallHandler.", vm.toString(block.chainid));
+        if (!vm.keyExists(expected, key)) key = ".MulticallHandler.default";
+        vm.assertEq(
+            actual,
+            vm.parseJsonAddress(expected, key),
+            "Address changed: use FOUNDRY_PROFILE=counterfactual and a clean install, or update expected-create2-addresses.json if intended"
+        );
     }
 }
