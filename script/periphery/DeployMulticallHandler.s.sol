@@ -42,8 +42,8 @@ contract DeployMulticallHandler is Script, Test, Constants {
 
         vm.stopBroadcast();
 
-        // zksolc bytecode and CREATE2 derivation differ, so ZK Stack addresses are not pinned.
-        if (keccak256(bytes(getChainFamily(chainId))) != keccak256("ZK_STACK")) {
+        // zksolc bytecode and CREATE2 derivation differ, so the zksync profile is not pinned.
+        if (keccak256(bytes(vm.envOr("FOUNDRY_PROFILE", string("")))) != keccak256("zksync")) {
             vm.assertEq(
                 address(multicallHandler),
                 isTempo ? EXPECTED_TEMPO_HANDLER : EXPECTED_HANDLER,
