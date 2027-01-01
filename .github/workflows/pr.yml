@@ -293,5 +293,7 @@ jobs:
         run: forge install
       - name: Inspect storage layouts
         run: ./scripts/checkStorageLayout.sh
+      - name: Check MulticallHandler address
+        run: yarn check-multicall-handler-address
       - name: Test evm-foundry
         run: yarn test-evm-foundry
